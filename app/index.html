@@ -3640,6 +3640,25 @@ function drawTile(t, X, Y, kind) {
   }
 }
 
+// せんとうの はいけい（ver3.2 の かきかた そのまま。2026/12 に draw から わけた）
+function drawBattleBg() {
+  box(150, 40, 320, 230);
+  if (battleBg == "cave" || battleBg == "shrine") { g.fillStyle = "#211"; g.fillRect(158, 48, 304, 214); g.fillStyle = "#432"; for (var cl = 0; cl < 5; cl++) g.fillRect(170 + cl * 60, 60, 20, 8); }
+  else if (battleBg == "tower") { g.fillStyle = "#213"; g.fillRect(158, 48, 304, 214); g.fillStyle = "#324"; for (var bl = 0; bl < 6; bl++) g.fillRect(158, 60 + bl * 36, 304, 3); }
+  else if (battleBg == "town") { g.fillStyle = "#c96"; g.fillRect(158, 48, 304, 214); }
+  else {   // そうげん（2021/06 ver2.9 てんびょう・やま・くも）
+    g.fillStyle = "#6bf"; g.fillRect(158, 48, 304, 110);
+    g.save(); g.beginPath(); g.rect(158, 48, 304, 110); g.clip();   // やまと くもは わくの なかだけ
+    g.fillStyle = "#fff"; for (var cw = 0; cw < 3; cw++) g.fillRect(180 + cw * 100 + ((frame >> 5) % 20), 62 + (cw * 23) % 40, 44, 10);
+    g.fillStyle = "#4b4"; for (var mi = 0; mi < 5; mi++) { var mx = 140 + mi * 70, mh = 24 + (mi * 37) % 30; g.beginPath(); g.moveTo(mx, 158); g.lineTo(mx + 45, 158 - mh); g.lineTo(mx + 90, 158); g.fill(); }
+    g.restore();
+    g.fillStyle = "#3a3"; g.fillRect(158, 158, 304, 104);
+    for (var dy = 158; dy < 262; dy += 2) for (var dx = 158; dx < 462; dx += 2) if (((dx + dy) >> 1) % 2 == 0) { g.fillStyle = colMul("#3a3", ((dx * 7 + dy * 3) >> 1) % 5 == 0 ? 0.88 : 1.1); g.fillRect(dx, dy, 1, 1); }
+  }
+}
+// タイトルの はいけい（ver3.2 は まっくろ。gfx.js で かきかえる）
+function drawTitleBg() {}
+
 function draw() {
   if (msgs.length > 0) { dispHp = msgs[0].hp; dispPh = msgs[0].ph; } else { dispHp = hp; dispPh = petHp; }
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -3650,6 +3669,7 @@ function draw() {
   g.textBaseline = "top";
 
   if (mode == "title") {
+    drawTitleBg();
     // CanvasEdge のロゴ（せいしきロゴは くろなので しろい だいに のせる）
     g.fillStyle = "#fff";
     g.fillRect(76, 56, 360, 76);
@@ -3945,19 +3965,7 @@ function draw() {
   }
 
   if (mode == "battle") {
-    box(150, 40, 320, 230);
-    if (battleBg == "cave" || battleBg == "shrine") { g.fillStyle = "#211"; g.fillRect(158, 48, 304, 214); g.fillStyle = "#432"; for (var cl = 0; cl < 5; cl++) g.fillRect(170 + cl * 60, 60, 20, 8); }
-    else if (battleBg == "tower") { g.fillStyle = "#213"; g.fillRect(158, 48, 304, 214); g.fillStyle = "#324"; for (var bl = 0; bl < 6; bl++) g.fillRect(158, 60 + bl * 36, 304, 3); }
-    else if (battleBg == "town") { g.fillStyle = "#c96"; g.fillRect(158, 48, 304, 214); }
-    else {   // そうげん（2021/06 ver2.9 てんびょう・やま・くも）
-      g.fillStyle = "#6bf"; g.fillRect(158, 48, 304, 110);
-      g.save(); g.beginPath(); g.rect(158, 48, 304, 110); g.clip();   // やまと くもは わくの なかだけ
-      g.fillStyle = "#fff"; for (var cw = 0; cw < 3; cw++) g.fillRect(180 + cw * 100 + ((frame >> 5) % 20), 62 + (cw * 23) % 40, 44, 10);
-      g.fillStyle = "#4b4"; for (var mi = 0; mi < 5; mi++) { var mx = 140 + mi * 70, mh = 24 + (mi * 37) % 30; g.beginPath(); g.moveTo(mx, 158); g.lineTo(mx + 45, 158 - mh); g.lineTo(mx + 90, 158); g.fill(); }
-      g.restore();
-      g.fillStyle = "#3a3"; g.fillRect(158, 158, 304, 104);
-      for (var dy = 158; dy < 262; dy += 2) for (var dx = 158; dx < 462; dx += 2) if (((dx + dy) >> 1) % 2 == 0) { g.fillStyle = colMul("#3a3", ((dx * 7 + dy * 3) >> 1) % 5 == 0 ? 0.88 : 1.1); g.fillRect(dx, dy, 1, 1); }
-    }
+    drawBattleBg();   // 2026/12 リメイク：はいけいは かんすうに わけた（gfx.js で かきかえる）
     if (isNight() && battleBg == "field") { g.fillStyle = "rgba(0,0,50,0.5)"; g.fillRect(158, 48, 304, 214); }   // よるの せんとう（2021/06）
     if (!enemyGone && !(fxBlink > 0 && (frame & 2))) pix(214, 72, SHAPE[en[7]], { X: en[8], o: "#fff" }, 16, 8);   // りんかくは 8px（2021/06）
     statusBox(8, 8);
@@ -4214,5 +4222,7 @@ setInterval(function () {
   draw();
 }, 33);
 </script>
+<!-- 2026/12 リメイク：え（タイル・ひと・まど・はいけい）は gfx.js。なくても ver3.2 の えで うごく -->
+<script src="gfx.js"></script>
 </body>
 </html>
