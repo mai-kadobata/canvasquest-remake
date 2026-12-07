@@ -3691,15 +3691,6 @@ function draw() {
     g.fillText("ver4.0", 226, 420);   // 仕様書の 追加B（2026/12）：リメイク版の ばんごう
   }
 
-  if (mode == "slotsel") {   // きろくの わく（2021/09）
-    box(96, 150, 320, 160);
-    g.fillStyle = "#fff"; g.fillText(slotFor == "load" ? "どの きろくを よむ？" : "どの わくに かきこむ？", 116, 164);
-    for (var si = 0; si < 3; si++) {
-      var inf = slotInfo(si);
-      g.fillText((sel == si ? "▶ " : "　") + (si + 1) + "　" + (inf ? inf[0] + "　Lv" + inf[1] + "　" + inf[2] + "ふん" : "（なし）"), 116, 196 + si * 32);
-    }
-  }
-
   if (mode == "manual") {
     g.fillStyle = "#e8dcb8";
     g.fillRect(24, 20, 464, 440);
@@ -3966,6 +3957,16 @@ function draw() {
       g.fillStyle = "#fff";
       var il = ["とまる (" + (chara == 3 ? Math.ceil(lv * 1.5) : lv * 3) + "G)", "きろくする", "やめる"];
       for (var ii = 0; ii < 3; ii++) g.fillText((sel == ii ? "▶ " : "　") + il[ii], 160, 140 + ii * 34);
+    }
+  }
+
+  // きろくの わく（2021/09）。2026/12：やどやの「きろくする」では まちの えの うえに かく（まえは まちの えの したに かくれていた）
+  if (mode == "slotsel") {
+    box(96, 150, 320, 160);
+    g.fillStyle = "#fff"; g.fillText(slotFor == "load" ? "どの きろくを よむ？" : "どの わくに かきこむ？", 116, 164);
+    for (var si = 0; si < 3; si++) {
+      var inf = slotInfo(si);
+      g.fillText((sel == si ? "▶ " : "　") + (si + 1) + "　" + (inf ? inf[0] + "　Lv" + inf[1] + "　" + inf[2] + "ふん" : "（なし）"), 116, 196 + si * 32);
     }
   }
 
