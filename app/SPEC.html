@@ -58,7 +58,7 @@
 
 <section>
   <div class="meta">
-    <b>元にした資料</b><span>現状調査 <code>spec.html</code>（ver3.2 のコードを読んでまとめたもの）と、調査へのコメント（1回目：No.13 の1件、2回目：No.10・12・15・16・21・25 の6件）</span>
+    <b>元にした資料</b><span>現状調査 <code>spec.html</code>（ver3.2 のコードを読んでまとめたもの）と、調査へのコメント（1回目：No.13 の1件、2回目：No.10・12・15・16・21・25 の6件、3回目：追加A・追加B）</span>
     <b>書き方</b><span>ver3.2 の動きを「守る仕様」として引き継ぎます。変えたところは「変更」と書きます。コメントで「現行を正とする」と決まったものは「決定」と書きます。まだ決まっていないものは「未決」と書きます。</span>
   </div>
 </section>
@@ -68,7 +68,7 @@
   <table>
     <tr><th>方針</th><th>内容</th></tr>
     <tr><td class="name">ゲームの中身は変えない</td><td>数値・確率・進行・セーブの形式（localStorage の <code>cq_save</code>・<code>cq_save2</code>・<code>cq_save3</code>）は ver3.2 のままにしました。ver3.2 の記録はそのまま読めます。</td></tr>
-    <tr><td class="name">変えたのは3つだけ</td><td>① No.13（戦闘中のやくそうを最大HPで止める）　② No.25（ゴールドを 65535 で止める）　③ 絵（グラフィック）</td></tr>
+    <tr><td class="name">変えたもの</td><td>① No.13（戦闘中のやくそうを最大HPで止める）　② No.25（ゴールドを 65535 で止める）　③ 追加A（仲間の回復のメッセージの書き方）　④ 追加B（版の表示を ver4.0 に）　⑤ 絵（グラフィック）</td></tr>
     <tr><td class="name">絵とロジックを分ける</td><td>新しい絵は <code>app/gfx.js</code> にまとめ、ver3.2 の描画関数を差し替えます。<code>gfx.js</code> を外すと ver3.2 の絵に戻ります（ロジックは同じ）。</td></tr>
     <tr><td class="name">画面の配置は変えない</td><td>解像度 512×480、ウィンドウの位置と大きさ、文字の位置、操作は ver3.2 と同じです。</td></tr>
   </table>
@@ -147,7 +147,7 @@
   </div>
   <table>
     <tr><th>No.</th><th>項目</th><th>仕様（ver3.2 の動き）</th><th>扱い</th></tr>
-    <tr><td class="no">1</td><td class="name">タイトル画面</td><td>はじめから／つづきから／せつめいしょ（16ページ）</td><td><span class="tag keep">維持</span> 背景だけ新しい絵</td></tr>
+    <tr><td class="no">1</td><td class="name">タイトル画面</td><td>はじめから／つづきから／せつめいしょ（16ページ）</td><td><span class="tag keep">維持</span> 背景は新しい絵。版の表示は ver4.0（<a href="#s4d">4.4</a>）</td></tr>
     <tr><td class="no">2</td><td class="name">名前入力</td><td>4文字まで。入れないと「ゆうしゃ」</td><td><span class="tag keep">維持</span></td></tr>
     <tr><td class="no">3</td><td class="name">開始時の状態</td><td>Lv1、HP15、ちから4、まもり2、すばやさ4、60G、やくそう2個。きのぼう・ぬののふく</td><td><span class="tag keep">維持</span></td></tr>
     <tr><td class="no">4</td><td class="name">3つの試練と性格</td><td>行動で6つの性格に点数が入り、いちばん高いものになる（同点なら番号の小さいもの）</td><td><span class="tag keep">維持</span></td></tr>
@@ -166,7 +166,7 @@
     <tr><td class="no">17</td><td class="name">負けたとき</td><td>ゴールド半分、HP全快、最後の町の入口へ。MP と毒は残る</td><td><span class="tag keep">維持</span></td></tr>
     <tr><td class="no">18</td><td class="name">どくとねむり</td><td>毒は4歩ごとに HP−1（1より下にはならない）。眠りは行動が1回とぶ</td><td><span class="tag keep">維持</span></td></tr>
     <tr><td class="no">19</td><td class="name">仲間になる</td><td>1/6（ひとなつっこい 1/4）。連れ歩きは1匹、預かり所は5匹（条件で8匹）</td><td><span class="tag keep">維持</span></td></tr>
-    <tr><td class="no">20</td><td class="name">仲間の行動</td><td>1/3 で技。回復の技は主人公の HP が半分以下のときだけ</td><td><span class="tag keep">維持</span> <a href="#s5">5章 A</a> を参照</td></tr>
+    <tr><td class="no">20</td><td class="name">仲間の行動</td><td>1/3 で技。回復の技は主人公の HP が半分以下のときだけ</td><td><span class="tag keep">維持</span> 回復のメッセージの書き方だけ直した（<a href="#s4c">4.3</a>）</td></tr>
     <tr class="row-fix"><td class="no">21</td><td class="name">宿屋</td><td>Lv×3G（のんきは Lv×1.5 の切り上げ）。全快・毒が治る・朝になる</td><td><span class="tag fix">決定</span> 現行を正とする（2回目のコメント）。コメント「10G」を直した</td></tr>
     <tr><td class="no">22</td><td class="name">記録</td><td>宿屋で3枠。レベルは経験値から計算し直す</td><td><span class="tag keep">維持</span> 形式を変えていないので ver3.2 の記録が読める</td></tr>
     <tr><td class="no">23</td><td class="name">お店</td><td>種類ごとに9個まで。売値は半額。夜は闇市</td><td><span class="tag keep">維持</span></td></tr>
@@ -229,11 +229,27 @@
     <tr><td>100</td><td style="color:inherit">106</td><td style="color:inherit;font-weight:normal">106</td></tr>
   </table>
   <p><code>addGold</code> を直接呼んだ確認：65000 + 1500 → 65535、100 + 200 → 300。</p>
+
+  <h3 id="s4c">4.3 追加A 仲間の回復の技のメッセージ</h3>
+  <table>
+    <tr><th>依頼</th><td>「メッセージも実際に増えた量を出す」（3回目のやりとり）</td></tr>
+    <tr><th>ver3.2</th><td>メッセージ「○○の HPが △ かいふくした。」の △ に、最大HPで止める前の量（乱数で出した量）を出していた（<code>old/index.html</code> 2359–2362）。</td></tr>
+    <tr><th>リメイク版</th><td>△ を、使う前と後の HP の差（実際に増えた量）にした。No.13 と同じ書き方（<code>app/index.html</code> 2366–2369）。</td></tr>
+    <tr><th>注意</th><td>回復の技は HP が最大の半分より少ないときだけ使われ、回復量は多くても最大HPの半分くらい。そのため<b>実際には最大HPに届かず、ver3.2 でも表示と実際の量は同じだった</b>。最初の報告で「食い違う」と書いたのは、コードの見た目だけで判断した誤りです。今回の変更は、書き方を No.13 とそろえるためのもので、遊んでいて見える違いはありません。</td></tr>
+  </table>
+  <p>確かめた結果（回復量がいちばん大きくなるように乱数を固定して、<code>petTurn()</code> を呼んだ）：最大HP 60・HP 29 → 59（表示 30）、最大HP 15・HP 7 → 11（表示 4）、最大HP 61・HP 30 → 60（表示 30）、最大HP 200・HP 99 → 199（表示 100）。ver3.2 も同じ結果。</p>
+
+  <h3 id="s4d">4.4 追加B 版の表示</h3>
+  <table>
+    <tr><th>依頼</th><td>「リメイク版の番号とする（ver4.0 がいいかな？）」（3回目のやりとり）</td></tr>
+    <tr><th>リメイク版</th><td>タイトル画面の「ver3.2」を「ver4.0」に、せつめいしょの各ページの「せつめいしょ ver3.2」を「せつめいしょ ver4.0」にした（<code>app/index.html</code> 3691・3714）。番号は仮に ver4.0 とした。変えるときはこの2か所を直す。</td></tr>
+    <tr><th>変えていないもの</th><td>記録の形式（中の <code>v: 1</code>）、コードの中の「ver○○」のコメント（いつ足したかの記録なので残した）。</td></tr>
+  </table>
 </section>
 
 <section id="s5">
   <h2>5. 決めたこと・決めてほしいこと</h2>
-  <h3>5.1 決めたこと（2回目のコメント）</h3>
+  <h3>5.1 決めたこと（2回目のコメント・3回目のやりとり）</h3>
   <table>
     <tr><th>No.</th><th>内容</th><th>決定</th><th>リメイク版でしたこと</th></tr>
     <tr><td class="no">10</td><td>ダメージの式とコメントが違う</td><td>現行を正とする</td><td>式はそのまま。コメントを式に合わせて直した</td></tr>
@@ -242,14 +258,14 @@
     <tr><td class="no">16</td><td>レベルアップで回復しないが、コメントは「ぜんかいふく」</td><td>現行を正とする</td><td>回復しないまま。コメントを直した</td></tr>
     <tr><td class="no">21</td><td>宿代は Lv×3 だが、コメントは「10G」</td><td>現行を正とする</td><td>Lv×3 のまま。コメントを直した</td></tr>
     <tr><td class="no">25</td><td>ゴールドが 65535 を超えると 0 の近くに戻る</td><td>上限で止める</td><td>65535 で止めるように変えた（<a href="#s4b">4.2</a>）</td></tr>
+    <tr><td class="no">追加A</td><td>仲間の回復の技のメッセージ</td><td>実際に増えた量を出す（3回目）</td><td>No.13 と同じ書き方にした（<a href="#s4c">4.3</a>。見た目の違いはない）</td></tr>
+    <tr><td class="no">追加B</td><td>画面の版の表示が「ver3.2」</td><td>リメイク版の番号にする（3回目）</td><td>ver4.0 にした（<a href="#s4d">4.4</a>）</td></tr>
   </table>
   <h3>5.2 決めてほしいこと（未決）</h3>
   <p>まだ決まっていないものです。決まるまで ver3.2 の動きのままにしています。決まったら、この表と 3章を更新してください。</p>
   <table>
     <tr><th>No.</th><th>内容</th><th>決めること</th></tr>
     <tr><td class="no">33</td><td>使われていないと思われるコード</td><td>消してよいか</td></tr>
-    <tr><td class="no">A<br><small>今回見つけた</small></td><td>仲間の回復の技は HP を最大HPで止めるが、メッセージは止める前の量を出す（<code>app/index.html</code> 2366–2369 付近）。No.13 の直し方と食い違う</td><td>No.13 と同じく、実際に増えた量を出すか</td></tr>
-    <tr><td class="no">B<br><small>今回見つけた</small></td><td>タイトルとせつめいしょの表示は「ver3.2」のまま</td><td>リメイク版の番号を付けるか</td></tr>
   </table>
 </section>
 
@@ -271,6 +287,7 @@
     <li>5：<code>gfx.js</code> を読めない状態で、タイトル・戦闘・No.13 を確認した。エラーなし、ver3.2 の絵で表示（No.25 を入れる前の確認）。</li>
     <li>6 と、最初から通して遊ぶ確認は、まだしていません。</li>
     <li>No.25 を入れたあと、No.13 とタイトル・フィールド・町・戦闘をもう一度確認した。エラーなし。</li>
+    <li>追加A・B を入れたあと：4.3 の確認、タイトルとせつめいしょに ver4.0 と出ることを画面で確認、No.13 と戦闘をもう一度確認した。エラーなし。</li>
   </ul>
 </section>
 
