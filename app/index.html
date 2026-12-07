@@ -1381,7 +1381,7 @@ document.onkeydown = function (e) {
           }
           else if (who.job == "toy_q") {
             if (quest & 16) msg("また とうに いくの？ きをつけてね。", "talk");
-            else if (quest & 8) { quest = quest | 16; gold = (gold + 100) & 0xFFFF; msg("おもちゃを ひろってきてくれたんだ！\nおれいに これ あげる。", "talk"); msg("100 ゴールドを もらった！", "chest"); }
+            else if (quest & 8) { quest = quest | 16; addGold(100); msg("おもちゃを ひろってきてくれたんだ！\nおれいに これ あげる。", "talk"); msg("100 ゴールドを もらった！", "chest"); }
             else if (!(quest & 4)) { quest = quest | 4; msg("とうの 1かいで おもちゃを おとしちゃった。\nひろってきて くれる？", "talk"); }
             else msg("おもちゃは とうの 1かいの\nたからばこの ちかくだよ。", "talk");
           }
@@ -1422,7 +1422,7 @@ document.onkeydown = function (e) {
             else msg("「おかあさん、どこ……」", "talk");
           }
           else if (who.job == "mother") {
-            if (followNpc >= 0) { quest = quest | 1024; followNpc = -1; gold = (gold + 200) & 0xFFFF; msg("「ああ、むすめ！ ありがとうございます！\nこれは おれいです」", "talk"); msg("200 ゴールドを もらった！", "chest"); }
+            if (followNpc >= 0) { quest = quest | 1024; followNpc = -1; addGold(200); msg("「ああ、むすめ！ ありがとうございます！\nこれは おれいです」", "talk"); msg("200 ゴールドを もらった！", "chest"); }
             else msg("「むすめが かえって こないんです……\nまちの どこかに いると おもうのですが」", "talk");
           }
           else if (who.job == "after") msg((flags & 16) ? "「とうが なくなって、よるも あんしんだ。\nありがとう、ゆうしゃ！」" : "「とうは みはりだいに なった。\nまものが きても すぐ わかる。ありがとう！」", "talk");
@@ -1459,7 +1459,7 @@ document.onkeydown = function (e) {
         if (!ch || (chests >> ch.id) & 1) ch = chestAt(fx2, fy2);
         if ((!ch || (chests >> ch.id) & 1) && tile(fx2, fy2) == "o" && !((chests >> 24) & 1)) { mode = "yesno"; yesWhat = "well"; sel = 0; ask("いどの そこで なにかが ひかっている。\nとびこむか？"); }
         else if ((!ch || (chests >> ch.id) & 1) && tmap && area == "field" && px == tmap.x && py == tmap.y) {   // たからのちず（2021/09）
-          tmap = null; gold = (gold + 1500) & 0xFFFF;
+          tmap = null; addGold(1500);
           msg("じめんを ほると、ふるい つぼが でてきた！", "chest", "shake");
           msg("1500 ゴールドを てにいれた！");
           if (zeitaku < 9) { zeitaku++; msg("ぜいたくやくそうも はいっていた。"); }
@@ -1478,7 +1478,7 @@ document.onkeydown = function (e) {
           if (ch.k == "locked") { msg("ほこらの カギで あけた。"); ch = { k: ch.k2, n: ch.n, id: ch.id }; }
           if (ch.k == "wallet") { scF = scF | 1; msg("だれかの さいふが おちていた。\nひろった。"); }
           if (ch.k == "toy") { quest = quest | 8; msg("ふるい おもちゃが はいっていた。\nカゼーブの こどもの ものかな？"); }
-          if (ch.k == "gold") { gold = (gold + ch.n) & 0xFFFF; msg(ch.n + " ゴールドを てにいれた！"); }
+          if (ch.k == "gold") { addGold(ch.n); msg(ch.n + " ゴールドを てにいれた！"); }
           if (ch.k == "herb") {
             if (herb < 9) { herb++; msg("やくそうを てにいれた！"); }
             else msg("やくそうが はいっていたが、もう もてない。");
@@ -1609,7 +1609,7 @@ document.onkeydown = function (e) {
     if (k == "A") {
       sfx("ok");
       if (sel == 0) {
-        // やどだい 10G
+        // やどだいは Lv×3G（のんき は Lv×1.5 の きりあげ）。No.21（2026/12）：この うごきを せいと した
         var cost = chara == 3 ? Math.ceil(lv * 1.5) : lv * 3;   // のんき は はんがく
         if (gold >= cost) {
           gold = gold - cost;
@@ -1782,7 +1782,7 @@ document.onkeydown = function (e) {
         else if (sel == 0) {
           gold = gold - 500;
           var tr = rnd(3);
-          if (tr == 0) { gold = (gold + 3000) & 0xFFFF; msg("つぼの なかから 3000ゴールドが でてきた！", "chest"); }
+          if (tr == 0) { addGold(3000); msg("つぼの なかから 3000ゴールドが でてきた！", "chest"); }
           else if (tr == 1) { msg("つぼから きんいろゼリーが とびだした！", "", "shake"); startBattle(10); }
           else msg("つぼは からっぽ だった……");
         }
@@ -1902,7 +1902,7 @@ document.onkeydown = function (e) {
     else if (k == "A") {
       sfx("buy");
       var it = sl2[sel];
-      gold = (gold + it[1]) & 0xFFFF;
+      addGold(it[1]);
       if (it[2] == "wpn") { wpnHave = wpnHave & ~(1 << (it[3] - 1)); if (wpn == it[3]) wpn = 0; }
       if (it[2] == "arm") { armHave = armHave & ~(1 << (it[3] - 1)); if (arm == it[3]) arm = 0; }
       if (it[2] == "herb") herb--;
@@ -1968,7 +1968,7 @@ document.onkeydown = function (e) {
       if (bk == "kinoko" || bk == "seisui") msg("ここでは つかえない。");
       if (bk == "dokukeshi") { dokukeshi--; poison = 0; msg("どくけしそうを つかった。どくが きえた。", "heal"); turnEnd(); }
       if (bk == "mochi") { mochi--; var mb2 = mp; mp = mp + 20; if (mp > mmp) mp = mmp; msg("まほうのおもちを たべた。MPが " + (mp - mb2) + " かいふくした。", "heal"); turnEnd(); }   // 2021/07
-      if (bk == "bakudan") {   // 2021/07。しゅびを むしして 30
+      if (bk == "bakudan") {   // 2021/07。しゅびを むしして 25〜35（へいきん 30）。No.15（2026/12）：この うごきを せいと した
         bakudan--; var bd = 25 + rnd(11); enHp = enHp - bd;
         msg("ばくだんいしを なげた！", "", "flash"); msg(en[0] + "に " + bd + " のダメージ！", "hit", "shake");
         if (enHp <= 0) win(); else turnEnd();
@@ -2018,7 +2018,7 @@ document.onkeydown = function (e) {
       sfx("ok");
       if (sel == 0) {
         // たたかう
-        // ダメージ = こうげき - まもり (2019/04)
+        // ダメージ = こうげき − てきの しゅび÷2 の 50〜100%。かいしんは しゅびを むし。No.10（2026/12）：この うごきを せいと した
         msg(pname + "の こうげき！");
         var base = atkTotal() - (en[3] >> 1);
         var d;
@@ -2048,7 +2048,7 @@ document.onkeydown = function (e) {
         else { bItem = 1; isel = 0; }
       }
       if (sel == 3) {
-        // にげる（50%）
+        // にげる：すばやさで かくりつが かわる。にげそこねると てきが 2かい こうげきする。No.12（2026/12）：この うごきを せいと した
         if (en[0] == "とうのぬし" || en[0] == "いにしえのりゅう") {
           msg("にげられない！");
           turnEnd();
@@ -2093,6 +2093,11 @@ var PRIZES = [["キノコのつばさ", 30], ["ぜいたくやくそう", 60], [
 function addCoins(n) {
   coins = coins + n;
   if (coins > 16383) coins = 16383;
+}
+// No.25（2026/12）：ゴールドは 65535 で とめる（まえは & 0xFFFF で 0 の ちかくに もどっていた）
+function addGold(n) {
+  gold = gold + n;
+  if (gold > 65535) gold = 65535;
 }
 
 function startGame(j) {
@@ -2486,10 +2491,10 @@ function win() {
   if (EVENT_MODE == 1) gg = gg * 2;
   if (acc == 5) gg = Math.floor(gg * 3 / 2);   // きんのシール（2021/07）
   if (en[0] == "よるのおう") { flags = flags | 128; msg("よるのおうを たおした！\nよるの フィールドが すこし しずかに なった。", "chest"); }   // 2021/09
-  gold = (gold + gg) & 0xFFFF;
+  addGold(gg);
   msg(en[5] + " ポイントの けいけんちを えた。");
   msg(gg + " ゴールドを てにいれた。");
-  // レベルが あがったら HPも ぜんかいふく
+  // レベルが あがっても HP・MP は かいふくしない（せつめいしょ と おなじ）。No.16（2026/12）：この うごきを せいと した
   while (lv < 15 && exp >= LV[lv + 1][4]) {
     var om = mhp, oa = atk, od = def, og = agi, omp = mmp;
     lv++;
@@ -2664,7 +2669,7 @@ function mgEnd() {
   mode = "map"; held = {};
   if (from == "arcade") {
     var g2 = Math.floor(mgScore / 2); if (g2 > 500) g2 = 500;
-    gold = (gold + g2) & 0xFFFF;
+    addGold(g2);
     msg("スコア " + mgScore + "！ " + g2 + "ゴールドを もらった。", "chest");
     if (mgScore > 0 && (!mgHi[k] || mgScore > mgHi[k])) { mgHi[k] = mgScore; if (zeitaku < 9) { zeitaku++; msg("さいこう きろく！\nぜいたくやくそうを もらった。", "chest"); } else msg("さいこう きろく！", "chest"); }
     return;
@@ -2839,7 +2844,7 @@ function dreamEnd() {
     mgEnd(); return;
   }
   if (dOver == 1) {
-    var dg = dKakera * 100; gold = (gold + dg) & 0xFFFF;
+    var dg = dKakera * 100; addGold(dg);
     if (dg > 0) msg("めが さめた。\nまくらもとに " + dg + "ゴールドが おいてあった……", "chest");
     else msg("めが さめた。ふしぎな ゆめだった。");
   } else msg("……めが さめた。いやな あせを かいている。", "hurt");
