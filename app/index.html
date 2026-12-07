@@ -1949,9 +1949,11 @@ document.onkeydown = function (e) {
       var bk = bits2[isel][2];
       if (bk == "herb") {
         herb--;
+        var h2b = hp;
         var h2 = 20 + rnd(8);
         hp = hp + h2;
-        msg("やくそうを つかった。HPが " + h2 + " かいふくした。", "heal");
+        if (hp > mhp) hp = mhp;   // No.13（2026/12）：せんとうちゅうも さいだいHPで とめる
+        msg("やくそうを つかった。HPが " + (hp - h2b) + " かいふくした。", "heal");
         turnEnd();
       }
       if (bk == "zeitaku") {
