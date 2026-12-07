@@ -33,7 +33,8 @@
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 14px; }
   .meta b { color: var(--sub); font-weight: normal; }
   .tag { display: inline-block; font-size: 12px; font-weight: bold; padding: 1px 8px; border-radius: 10px; color: #fff; white-space: nowrap; }
-  .keep { background: var(--ok); } .chg { background: var(--accent); } .open { background: var(--warn); }
+  .keep { background: var(--ok); } .chg { background: var(--accent); } .open { background: var(--warn); } .fix { background: #6a4fa0; }
+  tr.row-fix td { background: #f5f1fb; }
   .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--sub); margin: 4px 0 10px; }
   tr.row-chg td { background: #eef4fc; }
   tr.row-open td { background: #fffaf0; }
@@ -51,14 +52,14 @@
   <p>対象：app/（リメイク版）／ 元にした版：old/index.html（ver3.2）／ 作成：2026-12-07</p>
 </header>
 <nav>
-  <a href="#s1">1. 方針</a><a href="#s2">2. 資産の一覧</a><a href="#s3">3. 機能の仕様</a><a href="#s4">4. 変更：No.13</a><a href="#s5">5. 決めてほしいこと</a><a href="#s6">6. 確かめ方</a>
+  <a href="#s1">1. 方針</a><a href="#s2">2. 資産の一覧</a><a href="#s3">3. 機能の仕様</a><a href="#s4">4. 変更したこと</a><a href="#s5">5. 決めたこと・未決</a><a href="#s6">6. 確かめ方</a>
 </nav>
 <main>
 
 <section>
   <div class="meta">
-    <b>元にした資料</b><span>現状調査 <code>spec.html</code>（ver3.2 のコードを読んでまとめたもの）と、調査へのコメント（1件：No.13）</span>
-    <b>書き方</b><span>ver3.2 の動きを「守る仕様」として引き継ぎます。変えたところは「変更」と書きます。コメントとコードが食い違うところは、どちらが正しいかを決めずに「未決」と書きます。</span>
+    <b>元にした資料</b><span>現状調査 <code>spec.html</code>（ver3.2 のコードを読んでまとめたもの）と、調査へのコメント（1回目：No.13 の1件、2回目：No.10・12・15・16・21・25 の6件）</span>
+    <b>書き方</b><span>ver3.2 の動きを「守る仕様」として引き継ぎます。変えたところは「変更」と書きます。コメントで「現行を正とする」と決まったものは「決定」と書きます。まだ決まっていないものは「未決」と書きます。</span>
   </div>
 </section>
 
@@ -67,7 +68,7 @@
   <table>
     <tr><th>方針</th><th>内容</th></tr>
     <tr><td class="name">ゲームの中身は変えない</td><td>数値・確率・進行・セーブの形式（localStorage の <code>cq_save</code>・<code>cq_save2</code>・<code>cq_save3</code>）は ver3.2 のままにしました。ver3.2 の記録はそのまま読めます。</td></tr>
-    <tr><td class="name">変えたのは2つだけ</td><td>① No.13（戦闘中のやくそうを最大HPで止める）　② 絵（グラフィック）</td></tr>
+    <tr><td class="name">変えたのは3つだけ</td><td>① No.13（戦闘中のやくそうを最大HPで止める）　② No.25（ゴールドを 65535 で止める）　③ 絵（グラフィック）</td></tr>
     <tr><td class="name">絵とロジックを分ける</td><td>新しい絵は <code>app/gfx.js</code> にまとめ、ver3.2 の描画関数を差し替えます。<code>gfx.js</code> を外すと ver3.2 の絵に戻ります（ロジックは同じ）。</td></tr>
     <tr><td class="name">画面の配置は変えない</td><td>解像度 512×480、ウィンドウの位置と大きさ、文字の位置、操作は ver3.2 と同じです。</td></tr>
   </table>
@@ -99,15 +100,15 @@
     <tr><td>古い塔 <code>TOWER_OLD</code>／<code>EVENT_MODE</code></td><td>665／684</td><td>使われていないと思われる（No.33）</td></tr>
     <tr><td>説明書 <code>MANUAL</code></td><td>687</td><td>16ページ</td></tr>
     <tr><td>人 <code>NPC</code>／宝箱 <code>CHEST</code></td><td>708／811</td><td>位置・会話・お店</td></tr>
-    <tr><td>音 <code>TRACK</code>・<code>sfx</code>・<code>playMusic</code></td><td>2967〜3175</td><td>Web Audio で作る BGM と効果音</td></tr>
-    <tr><td>人の色 <code>PAL</code>／魔物の形 <code>SHAPE</code></td><td>3209／3297</td><td>gfx.js でもこの色と形を使う</td></tr>
-    <tr><td>ver3.2 のタイル <code>TCOL</code> <code>TILE8</code> <code>TILE16</code></td><td>3359〜3470</td><td>gfx.js に絵がないタイルはこれで描く</td></tr>
-    <tr><td>戦闘背景 <code>drawBattleBg()</code></td><td>3644</td><td>ver3.2 の描き方。draw() から分けた（中身は同じ）</td></tr>
-    <tr><td>タイトル背景 <code>drawTitleBg()</code></td><td>3660</td><td>ver3.2 では何もしない（黒のまま）</td></tr>
-    <tr><td>画面を描く <code>draw()</code></td><td>3662</td><td>モードごとの画面の組み立て</td></tr>
-    <tr><td>ロゴ <code>LOGO</code></td><td>4061</td><td>base64 で埋め込んだ PNG</td></tr>
-    <tr><td>3D の町 <code>Town3DRenderer</code></td><td>4071</td><td>外注コード。「Do not edit without asking them.」とある。リメイクでも変更していない</td></tr>
-    <tr><td>メインループ</td><td>4209</td><td>33ms ごとに進めて描く</td></tr>
+    <tr><td>音 <code>TRACK</code>・<code>sfx</code>・<code>playMusic</code></td><td>2972〜3180</td><td>Web Audio で作る BGM と効果音</td></tr>
+    <tr><td>人の色 <code>PAL</code>／魔物の形 <code>SHAPE</code></td><td>3214／3302</td><td>gfx.js でもこの色と形を使う</td></tr>
+    <tr><td>ver3.2 のタイル <code>TCOL</code> <code>TILE8</code> <code>TILE16</code></td><td>3364〜3475</td><td>gfx.js に絵がないタイルはこれで描く</td></tr>
+    <tr><td>戦闘背景 <code>drawBattleBg()</code></td><td>3649</td><td>ver3.2 の描き方。draw() から分けた（中身は同じ）</td></tr>
+    <tr><td>タイトル背景 <code>drawTitleBg()</code></td><td>3665</td><td>ver3.2 では何もしない（黒のまま）</td></tr>
+    <tr><td>画面を描く <code>draw()</code></td><td>3667</td><td>モードごとの画面の組み立て</td></tr>
+    <tr><td>ロゴ <code>LOGO</code></td><td>4066</td><td>base64 で埋め込んだ PNG</td></tr>
+    <tr><td>3D の町 <code>Town3DRenderer</code></td><td>4076</td><td>外注コード。「Do not edit without asking them.」とある。リメイクでも変更していない</td></tr>
+    <tr><td>メインループ</td><td>4214</td><td>33ms ごとに進めて描く</td></tr>
   </table>
 
   <h3>2.3 <code>app/gfx.js</code> が差し替える関数</h3>
@@ -142,6 +143,7 @@
     <span><span class="tag keep">維持</span> ver3.2 のまま</span>
     <span><span class="tag chg">変更</span> リメイクで変えた</span>
     <span><span class="tag open">未決</span> コメントとコードが食い違う、または不具合かもしれない。決まるまで ver3.2 の動きのまま</span>
+    <span><span class="tag fix">決定</span> コメントで「現行を正とする」と決まった。動きは ver3.2 のまま、食い違っていたコードのコメントを動きに合わせて直した</span>
   </div>
   <table>
     <tr><th>No.</th><th>項目</th><th>仕様（ver3.2 の動き）</th><th>扱い</th></tr>
@@ -154,22 +156,22 @@
     <tr><td class="no">7</td><td class="name">コマンドメニュー</td><td>8種。カウンター越しに話せる</td><td><span class="tag keep">維持</span></td></tr>
     <tr><td class="no">8</td><td class="name">昼と夜</td><td>町の外で 240歩で1周、160歩目から夜。宿で朝になる</td><td><span class="tag keep">維持</span></td></tr>
     <tr><td class="no">9</td><td class="name">エンカウント</td><td>フィールド 1/24（f 1/14、s 1/32、b なし）、洞窟 1/16、祠 1/14、塔 1/18。戦闘後 8〜12歩は出ない</td><td><span class="tag keep">維持</span></td></tr>
-    <tr class="row-open"><td class="no">10</td><td class="name">たたかうのダメージ</td><td>（こうげき合計 − 敵のしゅび÷2）の 50〜100%。会心はしゅびを無視</td><td><span class="tag open">未決</span> 2019行のコメント「こうげき − まもり」と式が違う</td></tr>
+    <tr class="row-fix"><td class="no">10</td><td class="name">たたかうのダメージ</td><td>（こうげき合計 − 敵のしゅび÷2）の 50〜100%。会心はしゅびを無視</td><td><span class="tag fix">決定</span> 現行を正とする（2回目のコメント）。コメント（旧 2019行）を式に合わせて直した</td></tr>
     <tr><td class="no">11</td><td class="name">会心</td><td>1/32。ゆうかん 1/24、ごうけつのシール 1/16（シールが優先）</td><td><span class="tag keep">維持</span></td></tr>
-    <tr class="row-open"><td class="no">12</td><td class="name">にげる</td><td>すばやさで確率が変わる。とうのぬし・いにしえのりゅうからは逃げられない</td><td><span class="tag open">未決</span> コメント「50%」と違う。逃げそこねると敵が2回攻撃する（<code>enemyAttack()</code> のあとに <code>turnEnd()</code> も呼ぶ）</td></tr>
-    <tr class="row-chg"><td class="no">13</td><td class="name">戦闘中のやくそう</td><td>HP を 20〜27 回復し、<b>最大HPで止める</b>。メッセージには実際に回復した量を出す</td><td><span class="tag chg">変更</span> <a href="#s4">4章</a></td></tr>
+    <tr class="row-fix"><td class="no">12</td><td class="name">にげる</td><td>すばやさで確率が変わる。とうのぬし・いにしえのりゅうからは逃げられない</td><td><span class="tag fix">決定</span> 現行を正とする（2回目のコメント）。コメント「50%」を直した。逃げそこねると敵が2回攻撃する（<code>enemyAttack()</code> のあとに <code>turnEnd()</code> も呼ぶ）も現行どおり残す</td></tr>
+    <tr class="row-chg"><td class="no">13</td><td class="name">戦闘中のやくそう</td><td>HP を 20〜27 回復し、<b>最大HPで止める</b>。メッセージには実際に回復した量を出す</td><td><span class="tag chg">変更</span> <a href="#s4a">4.1</a></td></tr>
     <tr><td class="no">14</td><td class="name">じゅもん</td><td>Lv3〜14 で9種。弱点 1.5倍。メタル系への効き方は特別</td><td><span class="tag keep">維持</span></td></tr>
-    <tr class="row-open"><td class="no">15</td><td class="name">どうぐ（ばくだんいし ほか）</td><td>ばくだんいしは しゅびを無視して 25〜35</td><td><span class="tag open">未決</span> コメント「30」と違う（平均は30）</td></tr>
-    <tr class="row-open"><td class="no">16</td><td class="name">勝利とレベルアップ</td><td>表の経験値で上がる。HP・MP は回復しない</td><td><span class="tag open">未決</span> 2490行のコメント「HPも ぜんかいふく」とコードが違う（説明書はコードと同じ）</td></tr>
+    <tr class="row-fix"><td class="no">15</td><td class="name">どうぐ（ばくだんいし ほか）</td><td>ばくだんいしは しゅびを無視して 25〜35</td><td><span class="tag fix">決定</span> 現行を正とする（2回目のコメント）。コメント「30」を「25〜35（平均30）」に直した</td></tr>
+    <tr class="row-fix"><td class="no">16</td><td class="name">勝利とレベルアップ</td><td>表の経験値で上がる。HP・MP は回復しない</td><td><span class="tag fix">決定</span> 現行を正とする（2回目のコメント）。コメント（旧 2490行）「HPも ぜんかいふく」を直した</td></tr>
     <tr><td class="no">17</td><td class="name">負けたとき</td><td>ゴールド半分、HP全快、最後の町の入口へ。MP と毒は残る</td><td><span class="tag keep">維持</span></td></tr>
     <tr><td class="no">18</td><td class="name">どくとねむり</td><td>毒は4歩ごとに HP−1（1より下にはならない）。眠りは行動が1回とぶ</td><td><span class="tag keep">維持</span></td></tr>
     <tr><td class="no">19</td><td class="name">仲間になる</td><td>1/6（ひとなつっこい 1/4）。連れ歩きは1匹、預かり所は5匹（条件で8匹）</td><td><span class="tag keep">維持</span></td></tr>
     <tr><td class="no">20</td><td class="name">仲間の行動</td><td>1/3 で技。回復の技は主人公の HP が半分以下のときだけ</td><td><span class="tag keep">維持</span> <a href="#s5">5章 A</a> を参照</td></tr>
-    <tr class="row-open"><td class="no">21</td><td class="name">宿屋</td><td>Lv×3G（のんきは Lv×1.5 の切り上げ）。全快・毒が治る・朝になる</td><td><span class="tag open">未決</span> 1612行のコメント「10G」と違う（説明書はコードと同じ）</td></tr>
+    <tr class="row-fix"><td class="no">21</td><td class="name">宿屋</td><td>Lv×3G（のんきは Lv×1.5 の切り上げ）。全快・毒が治る・朝になる</td><td><span class="tag fix">決定</span> 現行を正とする（2回目のコメント）。コメント「10G」を直した</td></tr>
     <tr><td class="no">22</td><td class="name">記録</td><td>宿屋で3枠。レベルは経験値から計算し直す</td><td><span class="tag keep">維持</span> 形式を変えていないので ver3.2 の記録が読める</td></tr>
     <tr><td class="no">23</td><td class="name">お店</td><td>種類ごとに9個まで。売値は半額。夜は闇市</td><td><span class="tag keep">維持</span></td></tr>
     <tr><td class="no">24</td><td class="name">かじや</td><td>100G で +1（3回まで）。武器が優先</td><td><span class="tag keep">維持</span></td></tr>
-    <tr class="row-open"><td class="no">25</td><td class="name">ゴールドの上限</td><td><code>(gold + n) &amp; 0xFFFF</code> で 65535 を超えると 0 の近くに戻る</td><td><span class="tag open">未決</span> 不具合かもしれない（経験値は 65535 で止まる）</td></tr>
+    <tr class="row-chg"><td class="no">25</td><td class="name">ゴールドの上限</td><td>ゴールドが増えるときは <b>65535 で止める</b>（経験値と同じ）。ver3.2 は <code>(gold + n) &amp; 0xFFFF</code> で 0 の近くに戻っていた</td><td><span class="tag chg">変更</span> <a href="#s4b">4.2</a></td></tr>
     <tr><td class="no">26</td><td class="name">船</td><td>行きは初回無料、2回目から 10G。帰りは無料。夜は出ない</td><td><span class="tag keep">維持</span></td></tr>
     <tr><td class="no">27</td><td class="name">カジノ</td><td>コイン1枚 20G。スロット・ポーカー・ブラックジャック・レース</td><td><span class="tag keep">維持</span> スロットは目押しできない</td></tr>
     <tr><td class="no">28</td><td class="name">ゲームセンター</td><td>1回 20G。スコアの半分（最大500）がゴールドになる</td><td><span class="tag keep">維持</span></td></tr>
@@ -184,7 +186,8 @@
 </section>
 
 <section id="s4">
-  <h2>4. 変更：No.13 戦闘中の「やくそう」</h2>
+  <h2>4. 変更したこと</h2>
+  <h3 id="s4a">4.1 No.13 戦闘中の「やくそう」</h3>
   <table>
     <tr><th>依頼</th><td>「最大HPで止める仕様としたい。」（調査へのコメント）</td></tr>
     <tr><th>ver3.2</th><td>戦闘中だけ上限がなく、最大HPを超えて回復していた（<code>old/index.html</code> 1950–1956）。</td></tr>
@@ -197,29 +200,55 @@
       </ul>
     </td></tr>
   </table>
-  <h3>確かめた結果</h3>
-  <p>headless Chrome で <code>document.onkeydown</code> に Z キーを送って確認しました。</p>
+  <p>確かめた結果（headless Chrome で <code>document.onkeydown</code> に Z キーを送って確認）：</p>
   <table class="result">
     <tr><th>使う前の HP／最大HP</th><th>ver3.2</th><th>リメイク版</th></tr>
     <tr><td>57／60</td><td>83（最大を超える）</td><td>60（表示「3 かいふく」）</td></tr>
     <tr><td>60／60</td><td>87（最大を超える）</td><td>60（表示「0 かいふく」）</td></tr>
-    <tr><td>20／60</td><td style="color:inherit">41</td><td style="color:inherit;font-weight:normal">46〜47（上限に届かないときは ver3.2 と同じ）</td></tr>
+    <tr><td>20／60</td><td style="color:inherit">41</td><td style="color:inherit;font-weight:normal">45〜47（上限に届かないときは ver3.2 と同じ。回復量は乱数）</td></tr>
   </table>
+
+  <h3 id="s4b">4.2 No.25 ゴールドの上限</h3>
+  <table>
+    <tr><th>依頼</th><td>「ゴールドも上限で止まるようにする。」（2回目のコメント）</td></tr>
+    <tr><th>ver3.2</th><td>ゴールドが増えるところ（9か所）がすべて <code>gold = (gold + n) &amp; 0xFFFF</code> で、65535 を超えると 0 の近くに戻っていた。例：65000G の人が 1500G 拾うと 964G になる。</td></tr>
+    <tr><th>リメイク版</th><td>新しく作った <code>addGold(n)</code>（<code>app/index.html</code> 2098行）に、9か所をまとめた。
+      <ul>
+        <li>上限は 65535。経験値（65535）やコイン（<code>addCoins</code>、16383）と同じく、超えたら上限にする。</li>
+        <li>対象：戦闘の勝利、宝箱、おつかいのお礼（2か所）、宝の地図、怪しい壺、お店で売る、ミニゲーム、ゆめのめいきゅう。</li>
+        <li>メッセージ「○ ゴールドを てにいれた」の ○ は、上限で止まっても元の量のまま（経験値と同じ）。</li>
+        <li>ゴールドが減るところ（買い物・宿代・負けたとき）は変えていない。記録の形式も変えていない。</li>
+      </ul>
+    </td></tr>
+  </table>
+  <p>確かめた結果（headless Chrome で、戦闘の勝利 <code>win()</code> を呼んで確認。敵は あおゼリー＝6G）：</p>
+  <table class="result">
+    <tr><th>勝つ前のゴールド</th><th>ver3.2</th><th>リメイク版</th></tr>
+    <tr><td>65535</td><td>5（0 の近くに戻る）</td><td>65535（止まる）</td></tr>
+    <tr><td>65000</td><td style="color:inherit">65006</td><td style="color:inherit;font-weight:normal">65006（上限に届かないときは同じ）</td></tr>
+    <tr><td>100</td><td style="color:inherit">106</td><td style="color:inherit;font-weight:normal">106</td></tr>
+  </table>
+  <p><code>addGold</code> を直接呼んだ確認：65000 + 1500 → 65535、100 + 200 → 300。</p>
 </section>
 
 <section id="s5">
-  <h2>5. 決めてほしいこと（未決の一覧）</h2>
-  <p>コメントとコードが食い違うところは、どちらかを正しいとは決めていません。決まったら、この表と 3章を更新してください。</p>
+  <h2>5. 決めたこと・決めてほしいこと</h2>
+  <h3>5.1 決めたこと（2回目のコメント）</h3>
+  <table>
+    <tr><th>No.</th><th>内容</th><th>決定</th><th>リメイク版でしたこと</th></tr>
+    <tr><td class="no">10</td><td>ダメージの式とコメントが違う</td><td>現行を正とする</td><td>式はそのまま。コメントを式に合わせて直した</td></tr>
+    <tr><td class="no">12</td><td>にげるの確率がコメント（50%）と違う。逃げそこねると敵が2回攻撃する</td><td>現行を正とする</td><td>確率も2回攻撃もそのまま。コメントを動きに合わせて直した</td></tr>
+    <tr><td class="no">15</td><td>ばくだんいしが 25〜35 で、コメントは「30」</td><td>現行を正とする</td><td>25〜35 のまま。コメントを直した</td></tr>
+    <tr><td class="no">16</td><td>レベルアップで回復しないが、コメントは「ぜんかいふく」</td><td>現行を正とする</td><td>回復しないまま。コメントを直した</td></tr>
+    <tr><td class="no">21</td><td>宿代は Lv×3 だが、コメントは「10G」</td><td>現行を正とする</td><td>Lv×3 のまま。コメントを直した</td></tr>
+    <tr><td class="no">25</td><td>ゴールドが 65535 を超えると 0 の近くに戻る</td><td>上限で止める</td><td>65535 で止めるように変えた（<a href="#s4b">4.2</a>）</td></tr>
+  </table>
+  <h3>5.2 決めてほしいこと（未決）</h3>
+  <p>まだ決まっていないものです。決まるまで ver3.2 の動きのままにしています。決まったら、この表と 3章を更新してください。</p>
   <table>
     <tr><th>No.</th><th>内容</th><th>決めること</th></tr>
-    <tr><td class="no">10</td><td>ダメージの式とコメントが違う</td><td>コメントを直すか、式を直すか</td></tr>
-    <tr><td class="no">12</td><td>にげるの確率がコメント（50%）と違う。逃げそこねると敵が2回攻撃する</td><td>2回攻撃は不具合として直すか</td></tr>
-    <tr><td class="no">15</td><td>ばくだんいしが 25〜35 で、コメントは「30」</td><td>コメントを直すか、30 に固定するか</td></tr>
-    <tr><td class="no">16</td><td>レベルアップで回復しないが、コメントは「ぜんかいふく」</td><td>説明書とコードに合わせてコメントを直すか</td></tr>
-    <tr><td class="no">21</td><td>宿代は Lv×3 だが、コメントは「10G」</td><td>説明書とコードに合わせてコメントを直すか</td></tr>
-    <tr><td class="no">25</td><td>ゴールドが 65535 を超えると 0 の近くに戻る</td><td>65535 で止めるか</td></tr>
     <tr><td class="no">33</td><td>使われていないと思われるコード</td><td>消してよいか</td></tr>
-    <tr><td class="no">A<br><small>今回見つけた</small></td><td>仲間の回復の技は HP を最大HPで止めるが、メッセージは止める前の量を出す（<code>app/index.html</code> 2361–2364 付近）。No.13 の直し方と食い違う</td><td>No.13 と同じく、実際に増えた量を出すか</td></tr>
+    <tr><td class="no">A<br><small>今回見つけた</small></td><td>仲間の回復の技は HP を最大HPで止めるが、メッセージは止める前の量を出す（<code>app/index.html</code> 2366–2369 付近）。No.13 の直し方と食い違う</td><td>No.13 と同じく、実際に増えた量を出すか</td></tr>
     <tr><td class="no">B<br><small>今回見つけた</small></td><td>タイトルとせつめいしょの表示は「ver3.2」のまま</td><td>リメイク版の番号を付けるか</td></tr>
   </table>
 </section>
@@ -230,15 +259,18 @@
     <li><code>app/index.html</code> を Chrome で開く（<code>gfx.js</code> も同じフォルダに置く）。</li>
     <li>絵：タイトル、フィールド、町、洞窟、塔、祠、なぞのもり、カジノ、戦闘（草原・洞窟・塔）、メッセージを開いて見る。</li>
     <li>No.13：HP が最大に近いときに戦闘で「どうぐ → やくそう」を使い、最大HPを超えないこと、表示が実際に増えた量であることを見る。</li>
+    <li>No.25：ゴールドが 65535 に近いときに戦闘に勝つ・宝箱を開けるなどして、65535 で止まること。</li>
     <li>予備の絵：<code>gfx.js</code> の名前を変えて開くと、ver3.2 と同じ絵で動くこと。</li>
     <li>記録：ver3.2 で作った記録を「つづきから」で読めること（形式は変えていない）。</li>
   </ol>
-  <h3>2026-12-07 の確認（headless Chrome 158。状態を直接セットして画面を撮った）</h3>
+  <h3>2026-12-07 の確認（headless Chrome 158。状態を直接セットして確かめた）</h3>
   <ul>
     <li>2：14 画面を撮って目で見た。JavaScript のエラーはなし。</li>
-    <li>3：4章の表のとおり（キー入力を送って自動で確認）。</li>
-    <li>4：<code>gfx.js</code> を読めない状態で、タイトル・戦闘・No.13 を確認した。エラーなし、ver3.2 の絵で表示。</li>
-    <li>5 と、最初から通して遊ぶ確認は、まだしていません。</li>
+    <li>3：4.1 の表のとおり（キー入力を送って自動で確認）。</li>
+    <li>4：4.2 の表のとおり（戦闘の勝利だけ確認。ほかの8か所は同じ <code>addGold</code> を通るが、1つずつは試していない）。</li>
+    <li>5：<code>gfx.js</code> を読めない状態で、タイトル・戦闘・No.13 を確認した。エラーなし、ver3.2 の絵で表示（No.25 を入れる前の確認）。</li>
+    <li>6 と、最初から通して遊ぶ確認は、まだしていません。</li>
+    <li>No.25 を入れたあと、No.13 とタイトル・フィールド・町・戦闘をもう一度確認した。エラーなし。</li>
   </ul>
 </section>
 
