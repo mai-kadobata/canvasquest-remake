@@ -2363,10 +2363,10 @@ function petTurn() {
   if (use) msg(pn + "の " + use + "！", "", kind == "pierce" ? "flash" : "");
   else msg("なかまの " + pn + "の こうげき！");
   if (kind == "heal") {
-    var h4 = (mhp >> 2) + rnd(mhp >> 2) + 1;
+    var h4b = hp, h4 = (mhp >> 2) + rnd(mhp >> 2) + 1;
     hp = hp + h4;
     if (hp > mhp) hp = mhp;
-    msg(pname + "の HPが " + h4 + " かいふくした。");
+    msg(pname + "の HPが " + (hp - h4b) + " かいふくした。");   // 仕様書の 追加A（2026/12）：じっさいに ふえた りょうを だす（No.13 と おなじ）
     return;
   }
   if (kind == "sleep") { enSleep = 1; msg(en[0] + "は うごけなくなった！"); return; }
@@ -3688,7 +3688,7 @@ function draw() {
     g.fillText((sel == 1 ? "▶ " : "　") + "つづきから", 190, 314);
     g.fillText((sel == 2 ? "▶ " : "　") + "せつめいしょ", 190, 348);
     g.fillStyle = "#888";
-    g.fillText("ver3.2", 226, 420);
+    g.fillText("ver4.0", 226, 420);   // 仕様書の 追加B（2026/12）：リメイク版の ばんごう
   }
 
   if (mode == "slotsel") {   // きろくの わく（2021/09）
@@ -3711,7 +3711,7 @@ function draw() {
     g.fillText(MANUAL[page][0], 48, 44);
     g.font = "16px monospace";
     for (var mi = 0; mi < MANUAL[page][1].length; mi++) g.fillText(MANUAL[page][1][mi], 48, 92 + mi * 28);
-    g.fillText("せつめいしょ ver3.2", 48, 420);
+    g.fillText("せつめいしょ ver4.0", 48, 420);   // 仕様書の 追加B（2026/12）
     g.fillText((page > 0 ? "◀ " : "　") + (page + 1) + " / " + MANUAL.length + (page < MANUAL.length - 1 ? " ▶" : "　"), 370, 420);
     g.font = "18px monospace";
   }
