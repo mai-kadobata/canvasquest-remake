@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>キャンバスクエスト リメイク版 仕様書</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #fff; --ink: #222; --sub: #666; --line: #ddd;
+    --accent: #2b5fa8; --ok: #2e7d32; --warn: #b26a00; --ng: #c62828; --gray: #757575;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; line-height: 1.7; }
+  header { background: #1f2a44; color: #fff; padding: 28px 32px 22px; }
+  header h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .04em; }
+  header p { margin: 0; color: #c9d3e8; font-size: 14px; }
+  nav { max-width: 1200px; margin: 16px auto 0; padding: 0 24px; font-size: 14px; }
+  nav a { color: var(--accent); margin-right: 14px; text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  main { max-width: 1200px; margin: 0 auto; padding: 16px 24px 80px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 26px; margin-bottom: 24px; }
+  h2 { margin: 0 0 14px; font-size: 20px; border-left: 6px solid var(--accent); padding-left: 10px; }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 6px 0; padding-left: 24px; }
+  code { background: #eef1f6; border-radius: 4px; padding: 1px 5px; font-family: Consolas, "MS Gothic", monospace; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 4px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+  th { background: #eef1f6; white-space: nowrap; }
+  td.no { text-align: center; white-space: nowrap; color: var(--sub); }
+  td.name { white-space: nowrap; font-weight: bold; }
+  .note { background: #fff8e1; border: 1px solid #f0d78c; border-radius: 6px; padding: 10px 14px; font-size: 14px; }
+  .meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 14px; }
+  .meta b { color: var(--sub); font-weight: normal; }
+  .tag { display: inline-block; font-size: 12px; font-weight: bold; padding: 1px 8px; border-radius: 10px; color: #fff; white-space: nowrap; }
+  .keep { background: var(--ok); } .chg { background: var(--accent); } .open { background: var(--warn); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--sub); margin: 4px 0 10px; }
+  tr.row-chg td { background: #eef4fc; }
+  tr.row-open td { background: #fffaf0; }
+  .flow { counter-reset: s; list-style: none; padding: 0; }
+  .flow li { counter-increment: s; padding: 4px 0 4px 34px; position: relative; }
+  .flow li::before { content: counter(s); position: absolute; left: 0; top: 5px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; text-align: center; line-height: 22px; }
+  .result td:nth-child(2) { color: var(--ng); }
+  .result td:nth-child(3) { color: var(--ok); font-weight: bold; }
+  footer { text-align: center; color: var(--sub); font-size: 13px; padding: 0 0 40px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>キャンバスクエスト リメイク版 仕様書</h1>
+  <p>対象：app/（リメイク版）／ 元にした版：old/index.html（ver3.2）／ 作成：2026-12-07</p>
+</header>
+<nav>
+  <a href="#s1">1. 方針</a><a href="#s2">2. 資産の一覧</a><a href="#s3">3. 機能の仕様</a><a href="#s4">4. 変更：No.13</a><a href="#s5">5. 決めてほしいこと</a><a href="#s6">6. 確かめ方</a>
+</nav>
+<main>
+
+<section>
+  <div class="meta">
+    <b>元にした資料</b><span>現状調査 <code>spec.html</code>（ver3.2 のコードを読んでまとめたもの）と、調査へのコメント（1件：No.13）</span>
+    <b>書き方</b><span>ver3.2 の動きを「守る仕様」として引き継ぎます。変えたところは「変更」と書きます。コメントとコードが食い違うところは、どちらが正しいかを決めずに「未決」と書きます。</span>
+  </div>
+</section>
+
+<section id="s1">
+  <h2>1. リメイクの方針</h2>
+  <table>
+    <tr><th>方針</th><th>内容</th></tr>
+    <tr><td class="name">ゲームの中身は変えない</td><td>数値・確率・進行・セーブの形式（localStorage の <code>cq_save</code>・<code>cq_save2</code>・<code>cq_save3</code>）は ver3.2 のままにしました。ver3.2 の記録はそのまま読めます。</td></tr>
+    <tr><td class="name">変えたのは2つだけ</td><td>① No.13（戦闘中のやくそうを最大HPで止める）　② 絵（グラフィック）</td></tr>
+    <tr><td class="name">絵とロジックを分ける</td><td>新しい絵は <code>app/gfx.js</code> にまとめ、ver3.2 の描画関数を差し替えます。<code>gfx.js</code> を外すと ver3.2 の絵に戻ります（ロジックは同じ）。</td></tr>
+    <tr><td class="name">画面の配置は変えない</td><td>解像度 512×480、ウィンドウの位置と大きさ、文字の位置、操作は ver3.2 と同じです。</td></tr>
+  </table>
+</section>
+
+<section id="s2">
+  <h2>2. システム資産の一覧</h2>
+
+  <h3>2.1 ファイル</h3>
+  <table>
+    <tr><th>ファイル</th><th>役割</th><th>変更してよいか</th></tr>
+    <tr><td><code>old/index.html</code></td><td>ver3.2 の原本。比べる元</td><td>変更しない</td></tr>
+    <tr><td><code>spec.html</code></td><td>ver3.2 の現状調査（No.1〜35、コメント欄つき）</td><td>調査資料として残す</td></tr>
+    <tr><td><code>app/index.html</code></td><td>リメイク版の本体。ゲームのロジック、データ、ver3.2 の描画（予備）</td><td>下の 2.3 を参照</td></tr>
+    <tr><td><code>app/gfx.js</code></td><td>リメイク版の絵。描画関数の差し替え</td><td>自由に直してよい</td></tr>
+    <tr><td><code>app/SPEC.html</code></td><td>この仕様書</td><td>仕様を変えたら更新する</td></tr>
+  </table>
+
+  <h3>2.2 <code>app/index.html</code> の中身（行番号は <code>app/index.html</code> のもの）</h3>
+  <table>
+    <tr><th>資産</th><th>行</th><th>中身</th></tr>
+    <tr><td>性格 <code>CHARA</code></td><td>125</td><td>6種類と効果</td></tr>
+    <tr><td>ミニゲーム一覧 <code>MG</code></td><td>148</td><td>ゲームセンターの遊び</td></tr>
+    <tr><td>仲間の技 <code>SKILL</code></td><td>189</td><td>種類・強さ</td></tr>
+    <tr><td>レベル表 <code>LV</code></td><td>213</td><td>Lv1〜15 の必要経験値と能力</td></tr>
+    <tr><td>装備・道具 <code>WEAPON</code> <code>GOODS</code> <code>SHIELD</code> <code>ACC</code> <code>ARMOR</code></td><td>233〜248</td><td>名前・強さ・値段</td></tr>
+    <tr><td>魔物 <code>ENEMY</code></td><td>252</td><td>名前・HP・能力・経験値・ゴールド・形の番号・色</td></tr>
+    <tr><td>マップ <code>MAPS</code></td><td>280</td><td>全マップの文字の地図（<code>kind</code> で描き方が決まる）</td></tr>
+    <tr><td>古い塔 <code>TOWER_OLD</code>／<code>EVENT_MODE</code></td><td>665／684</td><td>使われていないと思われる（No.33）</td></tr>
+    <tr><td>説明書 <code>MANUAL</code></td><td>687</td><td>16ページ</td></tr>
+    <tr><td>人 <code>NPC</code>／宝箱 <code>CHEST</code></td><td>708／811</td><td>位置・会話・お店</td></tr>
+    <tr><td>音 <code>TRACK</code>・<code>sfx</code>・<code>playMusic</code></td><td>2967〜3175</td><td>Web Audio で作る BGM と効果音</td></tr>
+    <tr><td>人の色 <code>PAL</code>／魔物の形 <code>SHAPE</code></td><td>3209／3297</td><td>gfx.js でもこの色と形を使う</td></tr>
+    <tr><td>ver3.2 のタイル <code>TCOL</code> <code>TILE8</code> <code>TILE16</code></td><td>3359〜3470</td><td>gfx.js に絵がないタイルはこれで描く</td></tr>
+    <tr><td>戦闘背景 <code>drawBattleBg()</code></td><td>3644</td><td>ver3.2 の描き方。draw() から分けた（中身は同じ）</td></tr>
+    <tr><td>タイトル背景 <code>drawTitleBg()</code></td><td>3660</td><td>ver3.2 では何もしない（黒のまま）</td></tr>
+    <tr><td>画面を描く <code>draw()</code></td><td>3662</td><td>モードごとの画面の組み立て</td></tr>
+    <tr><td>ロゴ <code>LOGO</code></td><td>4061</td><td>base64 で埋め込んだ PNG</td></tr>
+    <tr><td>3D の町 <code>Town3DRenderer</code></td><td>4071</td><td>外注コード。「Do not edit without asking them.」とある。リメイクでも変更していない</td></tr>
+    <tr><td>メインループ</td><td>4209</td><td>33ms ごとに進めて描く</td></tr>
+  </table>
+
+  <h3>2.3 <code>app/gfx.js</code> が差し替える関数</h3>
+  <p><code>gfx.js</code> は <code>index.html</code> の後で読み込みます。ゲームの変数は<b>読むだけ</b>で、書き換えません。</p>
+  <table>
+    <tr><th>関数</th><th>ver3.2 の絵</th><th>リメイク版の絵</th></tr>
+    <tr><td><code>tile16(kind, key, X, Y)</code></td><td>8×8／16×16 のドット絵を拡大</td><td>32×32 で描き直した絵。地面は4通りの模様をマップの位置で選ぶ（スクロールしても模様は動かない）。絵のないタイルは ver3.2 の絵で描く</td></tr>
+    <tr><td><code>drawTile(t, X, Y, kind)</code></td><td>—</td><td>ver3.2 の処理の前後に足すだけ。水辺の波、壁の下の影、町のランプとたき火</td></tr>
+    <tr><td><code>person(x, y, pal, d, f, sh)</code></td><td>8×8 の人</td><td>向き4つ・歩き2コマ・形5種（ふつう・帽子・子ども・ローブ・ひげ）。色は <code>PAL</code> のまま</td></tr>
+    <tr><td><code>shadow(x, y)</code></td><td>楕円</td><td>ぼかした楕円</td></tr>
+    <tr><td><code>box(x, y, w, h)</code></td><td>黒地に白い線</td><td>紺のグラデーション、角の丸い二重線のウィンドウ</td></tr>
+    <tr><td><code>statusBox(x, y)</code></td><td>白い文字</td><td>名前を金色にする。HP が最大の 1/4 以下なら橙、0 なら赤</td></tr>
+    <tr><td><code>drawBattleBg()</code></td><td>単色と四角</td><td>草原（空・雲・山・草むら）、洞窟・祠（つらら・岩）、塔（れんが・たいまつ）、町（家並み）。敵の足もとに影</td></tr>
+    <tr><td><code>drawTitleBg()</code></td><td>黒</td><td>夜空・星・月・城の影。メニューの下に暗い帯</td></tr>
+    <tr><td><code>pix(…, 16, 8)</code>（戦闘の敵）</td><td>12×10 を 16倍</td><td>形（<code>SHAPE</code>）と色は同じ。光と影をかさねる。ほかの大きさの <code>pix</code> は ver3.2 のまま</td></tr>
+  </table>
+  <p class="note"><b>新しい絵にしていないもの（ver3.2 の絵のまま）</b>：カジノ（ネオンの町）の床・壁・カーペット、宝箱、マップ上の仲間と魔物、ミニゲーム、ゆめのめいきゅう、3D の町、説明書、名前入力の文字表。</p>
+
+  <h3>2.4 描く順番（1コマ）</h3>
+  <ol class="flow">
+    <li><code>draw()</code> が画面を黒でぬる</li>
+    <li>マップのとき：<code>drawTile</code> を 16×15 マス → 宝箱 → 人（影 → 体）→ 仲間 → 主人公 → 夜・毒・暗い場所の色をかぶせる → ステータス → メニュー</li>
+    <li>戦闘のとき：<code>drawBattleBg</code> → 夜の色（草原だけ）→ 敵 → ステータス → 仲間 → コマンド</li>
+    <li>メッセージ → 画面のフラッシュ・暗転 → 音量の表示</li>
+  </ol>
+</section>
+
+<section id="s3">
+  <h2>3. 機能の仕様</h2>
+  <p>No. は <code>spec.html</code> と同じです。根拠の行は <code>old/index.html</code> の行番号で、<code>spec.html</code> に書いてあります。</p>
+  <div class="legend">
+    <span><span class="tag keep">維持</span> ver3.2 のまま</span>
+    <span><span class="tag chg">変更</span> リメイクで変えた</span>
+    <span><span class="tag open">未決</span> コメントとコードが食い違う、または不具合かもしれない。決まるまで ver3.2 の動きのまま</span>
+  </div>
+  <table>
+    <tr><th>No.</th><th>項目</th><th>仕様（ver3.2 の動き）</th><th>扱い</th></tr>
+    <tr><td class="no">1</td><td class="name">タイトル画面</td><td>はじめから／つづきから／せつめいしょ（16ページ）</td><td><span class="tag keep">維持</span> 背景だけ新しい絵</td></tr>
+    <tr><td class="no">2</td><td class="name">名前入力</td><td>4文字まで。入れないと「ゆうしゃ」</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">3</td><td class="name">開始時の状態</td><td>Lv1、HP15、ちから4、まもり2、すばやさ4、60G、やくそう2個。きのぼう・ぬののふく</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">4</td><td class="name">3つの試練と性格</td><td>行動で6つの性格に点数が入り、いちばん高いものになる（同点なら番号の小さいもの）</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">5</td><td class="name">検証用の名前</td><td>「きゃばす」で最強の状態から始まる</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">6</td><td class="name">キー操作</td><td>矢印・Z/Enter/スペース・X/Esc・M・−/＋。Shift でダッシュ（110ms→55ms）</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">7</td><td class="name">コマンドメニュー</td><td>8種。カウンター越しに話せる</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">8</td><td class="name">昼と夜</td><td>町の外で 240歩で1周、160歩目から夜。宿で朝になる</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">9</td><td class="name">エンカウント</td><td>フィールド 1/24（f 1/14、s 1/32、b なし）、洞窟 1/16、祠 1/14、塔 1/18。戦闘後 8〜12歩は出ない</td><td><span class="tag keep">維持</span></td></tr>
+    <tr class="row-open"><td class="no">10</td><td class="name">たたかうのダメージ</td><td>（こうげき合計 − 敵のしゅび÷2）の 50〜100%。会心はしゅびを無視</td><td><span class="tag open">未決</span> 2019行のコメント「こうげき − まもり」と式が違う</td></tr>
+    <tr><td class="no">11</td><td class="name">会心</td><td>1/32。ゆうかん 1/24、ごうけつのシール 1/16（シールが優先）</td><td><span class="tag keep">維持</span></td></tr>
+    <tr class="row-open"><td class="no">12</td><td class="name">にげる</td><td>すばやさで確率が変わる。とうのぬし・いにしえのりゅうからは逃げられない</td><td><span class="tag open">未決</span> コメント「50%」と違う。逃げそこねると敵が2回攻撃する（<code>enemyAttack()</code> のあとに <code>turnEnd()</code> も呼ぶ）</td></tr>
+    <tr class="row-chg"><td class="no">13</td><td class="name">戦闘中のやくそう</td><td>HP を 20〜27 回復し、<b>最大HPで止める</b>。メッセージには実際に回復した量を出す</td><td><span class="tag chg">変更</span> <a href="#s4">4章</a></td></tr>
+    <tr><td class="no">14</td><td class="name">じゅもん</td><td>Lv3〜14 で9種。弱点 1.5倍。メタル系への効き方は特別</td><td><span class="tag keep">維持</span></td></tr>
+    <tr class="row-open"><td class="no">15</td><td class="name">どうぐ（ばくだんいし ほか）</td><td>ばくだんいしは しゅびを無視して 25〜35</td><td><span class="tag open">未決</span> コメント「30」と違う（平均は30）</td></tr>
+    <tr class="row-open"><td class="no">16</td><td class="name">勝利とレベルアップ</td><td>表の経験値で上がる。HP・MP は回復しない</td><td><span class="tag open">未決</span> 2490行のコメント「HPも ぜんかいふく」とコードが違う（説明書はコードと同じ）</td></tr>
+    <tr><td class="no">17</td><td class="name">負けたとき</td><td>ゴールド半分、HP全快、最後の町の入口へ。MP と毒は残る</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">18</td><td class="name">どくとねむり</td><td>毒は4歩ごとに HP−1（1より下にはならない）。眠りは行動が1回とぶ</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">19</td><td class="name">仲間になる</td><td>1/6（ひとなつっこい 1/4）。連れ歩きは1匹、預かり所は5匹（条件で8匹）</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">20</td><td class="name">仲間の行動</td><td>1/3 で技。回復の技は主人公の HP が半分以下のときだけ</td><td><span class="tag keep">維持</span> <a href="#s5">5章 A</a> を参照</td></tr>
+    <tr class="row-open"><td class="no">21</td><td class="name">宿屋</td><td>Lv×3G（のんきは Lv×1.5 の切り上げ）。全快・毒が治る・朝になる</td><td><span class="tag open">未決</span> 1612行のコメント「10G」と違う（説明書はコードと同じ）</td></tr>
+    <tr><td class="no">22</td><td class="name">記録</td><td>宿屋で3枠。レベルは経験値から計算し直す</td><td><span class="tag keep">維持</span> 形式を変えていないので ver3.2 の記録が読める</td></tr>
+    <tr><td class="no">23</td><td class="name">お店</td><td>種類ごとに9個まで。売値は半額。夜は闇市</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">24</td><td class="name">かじや</td><td>100G で +1（3回まで）。武器が優先</td><td><span class="tag keep">維持</span></td></tr>
+    <tr class="row-open"><td class="no">25</td><td class="name">ゴールドの上限</td><td><code>(gold + n) &amp; 0xFFFF</code> で 65535 を超えると 0 の近くに戻る</td><td><span class="tag open">未決</span> 不具合かもしれない（経験値は 65535 で止まる）</td></tr>
+    <tr><td class="no">26</td><td class="name">船</td><td>行きは初回無料、2回目から 10G。帰りは無料。夜は出ない</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">27</td><td class="name">カジノ</td><td>コイン1枚 20G。スロット・ポーカー・ブラックジャック・レース</td><td><span class="tag keep">維持</span> スロットは目押しできない</td></tr>
+    <tr><td class="no">28</td><td class="name">ゲームセンター</td><td>1回 20G。スコアの半分（最大500）がゴールドになる</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">29</td><td class="name">ゆめのめいきゅう</td><td>宿で 1/16（ポルトバは必ず）。かけら1個 100G</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">30</td><td class="name">おつかい・サブイベント</td><td>quest のビットで進み具合を管理</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">31</td><td class="name">ボスとエンディング</td><td>「なかまに ならぬか？」の答えと塔を壊すかどうかで変わる</td><td><span class="tag keep">維持</span></td></tr>
+    <tr><td class="no">32</td><td class="name">クリア後・隠し要素</td><td>いにしえのりゅう、よるのおう、隠し谷</td><td><span class="tag keep">維持</span></td></tr>
+    <tr class="row-open"><td class="no">33</td><td class="name">使われていないコード</td><td><code>calcDamageOld</code>・<code>TOWER_OLD</code>・<code>EVENT_MODE</code></td><td><span class="tag open">未決</span> 消してよいか分からないので残した</td></tr>
+    <tr><td class="no">34</td><td class="name">みらいのまち（3D）</td><td>レイキャスティングの 3D。外注コード</td><td><span class="tag keep">維持</span> さわっていない</td></tr>
+    <tr><td class="no">35</td><td class="name">マップ・絵・音</td><td>ver3.2 の調査では中身を読んでいない</td><td>絵は 2.3 のとおり作り直した。マップと音は <span class="tag keep">維持</span></td></tr>
+  </table>
+</section>
+
+<section id="s4">
+  <h2>4. 変更：No.13 戦闘中の「やくそう」</h2>
+  <table>
+    <tr><th>依頼</th><td>「最大HPで止める仕様としたい。」（調査へのコメント）</td></tr>
+    <tr><th>ver3.2</th><td>戦闘中だけ上限がなく、最大HPを超えて回復していた（<code>old/index.html</code> 1950–1956）。</td></tr>
+    <tr><th>リメイク版</th><td>フィールドで使ったとき（1527–1534）や戦闘中のぜいたくやくそう（1957–1965）と同じ書き方にした。
+      <ul>
+        <li>回復量は 20〜27 の乱数（ver3.2 と同じ）。</li>
+        <li>HP が最大HPを超えたら最大HPにする。</li>
+        <li>メッセージ「HPが ○ かいふくした。」の ○ は、<b>実際に増えた量</b>にする（フィールドと同じ）。</li>
+        <li>HP が満タンのときに使っても、やくそうは1個減り、ターンも進む（「0 かいふくした」と出る）。これはフィールドで使ったときと同じ動き。</li>
+      </ul>
+    </td></tr>
+  </table>
+  <h3>確かめた結果</h3>
+  <p>headless Chrome で <code>document.onkeydown</code> に Z キーを送って確認しました。</p>
+  <table class="result">
+    <tr><th>使う前の HP／最大HP</th><th>ver3.2</th><th>リメイク版</th></tr>
+    <tr><td>57／60</td><td>83（最大を超える）</td><td>60（表示「3 かいふく」）</td></tr>
+    <tr><td>60／60</td><td>87（最大を超える）</td><td>60（表示「0 かいふく」）</td></tr>
+    <tr><td>20／60</td><td style="color:inherit">41</td><td style="color:inherit;font-weight:normal">46〜47（上限に届かないときは ver3.2 と同じ）</td></tr>
+  </table>
+</section>
+
+<section id="s5">
+  <h2>5. 決めてほしいこと（未決の一覧）</h2>
+  <p>コメントとコードが食い違うところは、どちらかを正しいとは決めていません。決まったら、この表と 3章を更新してください。</p>
+  <table>
+    <tr><th>No.</th><th>内容</th><th>決めること</th></tr>
+    <tr><td class="no">10</td><td>ダメージの式とコメントが違う</td><td>コメントを直すか、式を直すか</td></tr>
+    <tr><td class="no">12</td><td>にげるの確率がコメント（50%）と違う。逃げそこねると敵が2回攻撃する</td><td>2回攻撃は不具合として直すか</td></tr>
+    <tr><td class="no">15</td><td>ばくだんいしが 25〜35 で、コメントは「30」</td><td>コメントを直すか、30 に固定するか</td></tr>
+    <tr><td class="no">16</td><td>レベルアップで回復しないが、コメントは「ぜんかいふく」</td><td>説明書とコードに合わせてコメントを直すか</td></tr>
+    <tr><td class="no">21</td><td>宿代は Lv×3 だが、コメントは「10G」</td><td>説明書とコードに合わせてコメントを直すか</td></tr>
+    <tr><td class="no">25</td><td>ゴールドが 65535 を超えると 0 の近くに戻る</td><td>65535 で止めるか</td></tr>
+    <tr><td class="no">33</td><td>使われていないと思われるコード</td><td>消してよいか</td></tr>
+    <tr><td class="no">A<br><small>今回見つけた</small></td><td>仲間の回復の技は HP を最大HPで止めるが、メッセージは止める前の量を出す（<code>app/index.html</code> 2361–2364 付近）。No.13 の直し方と食い違う</td><td>No.13 と同じく、実際に増えた量を出すか</td></tr>
+    <tr><td class="no">B<br><small>今回見つけた</small></td><td>タイトルとせつめいしょの表示は「ver3.2」のまま</td><td>リメイク版の番号を付けるか</td></tr>
+  </table>
+</section>
+
+<section id="s6">
+  <h2>6. 確かめ方</h2>
+  <ol>
+    <li><code>app/index.html</code> を Chrome で開く（<code>gfx.js</code> も同じフォルダに置く）。</li>
+    <li>絵：タイトル、フィールド、町、洞窟、塔、祠、なぞのもり、カジノ、戦闘（草原・洞窟・塔）、メッセージを開いて見る。</li>
+    <li>No.13：HP が最大に近いときに戦闘で「どうぐ → やくそう」を使い、最大HPを超えないこと、表示が実際に増えた量であることを見る。</li>
+    <li>予備の絵：<code>gfx.js</code> の名前を変えて開くと、ver3.2 と同じ絵で動くこと。</li>
+    <li>記録：ver3.2 で作った記録を「つづきから」で読めること（形式は変えていない）。</li>
+  </ol>
+  <h3>2026-12-07 の確認（headless Chrome 158。状態を直接セットして画面を撮った）</h3>
+  <ul>
+    <li>2：14 画面を撮って目で見た。JavaScript のエラーはなし。</li>
+    <li>3：4章の表のとおり（キー入力を送って自動で確認）。</li>
+    <li>4：<code>gfx.js</code> を読めない状態で、タイトル・戦闘・No.13 を確認した。エラーなし、ver3.2 の絵で表示。</li>
+    <li>5 と、最初から通して遊ぶ確認は、まだしていません。</li>
+  </ul>
+</section>
+
+</main>
+<footer>キャンバスクエスト リメイク版 仕様書 ／ old/index.html は変更していません</footer>
+</body>
+</html>
