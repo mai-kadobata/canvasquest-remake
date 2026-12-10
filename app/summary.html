@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>キャンバスクエスト リメイクのまとめ（ver3.2 → ver4.0）</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #fff; --ink: #222; --sub: #666; --line: #ddd;
+    --accent: #2b5fa8; --ok: #2e7d32; --warn: #b26a00; --ng: #c62828;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", sans-serif; line-height: 1.7; }
+  header { background: #1f2a44; color: #fff; padding: 28px 32px 22px; }
+  header h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .04em; }
+  header p { margin: 0; color: #c9d3e8; font-size: 14px; }
+  nav { max-width: 1100px; margin: 16px auto 0; padding: 0 24px; font-size: 14px; }
+  nav a { color: var(--accent); margin-right: 14px; text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 24px 80px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 26px; margin-bottom: 24px; }
+  h2 { margin: 0 0 14px; font-size: 20px; border-left: 6px solid var(--accent); padding-left: 10px; }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  ul { margin: 6px 0; padding-left: 24px; }
+  code { background: #eef1f6; border-radius: 4px; padding: 1px 5px; font-family: Consolas, "MS Gothic", monospace; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef1f6; font-weight: bold; white-space: nowrap; }
+  td.num { text-align: right; font-family: Consolas, monospace; white-space: nowrap; }
+  .lead { font-size: 15px; }
+  .area { display: flex; gap: 16px; flex-wrap: wrap; align-items: stretch; margin: 10px 0; }
+  .area .big { flex: 1 1 260px; background: #eef4fc; border: 1px solid #c9d9ef; border-radius: 8px; padding: 14px 18px; }
+  .area .big b { display: block; font-size: 20px; color: var(--accent); margin-bottom: 4px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; background: #fafafa; }
+  .box h3 { margin-top: 0; }
+  .tag { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 10px; color: #fff; white-space: nowrap; }
+  .t-ok { background: var(--ok); } .t-warn { background: var(--warn); } .t-ng { background: var(--ng); } .t-acc { background: var(--accent); }
+  .note { background: #fff8e1; border: 1px solid #f0d78c; border-radius: 6px; padding: 10px 14px; font-size: 14px; margin: 10px 0; }
+  .files { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin: 10px 0; }
+  .files .col { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fafafa; font-size: 14px; }
+  .files .col b { display: block; margin-bottom: 6px; }
+  .files .arrow { font-size: 28px; color: var(--sub); }
+  .file { border: 1px solid #c9d3e8; background: #fff; border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
+  .file small { color: var(--sub); }
+  footer { text-align: center; color: var(--sub); font-size: 13px; padding: 10px 0 30px; }
+  @media (max-width: 700px) { .files { grid-template-columns: 1fr; } .files .arrow { transform: rotate(90deg); justify-self: center; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>キャンバスクエスト リメイクのまとめ</h1>
+  <p>ver3.2（old/index.html）→ ver4.0（app/）／ ブランチ work/Kadobata ／ 作成：2026-12-10</p>
+</header>
+<nav>
+  <a href="#area">1. モダナイズ領域</a>
+  <a href="#diff">2. 前と後の違い（画面で見えない所）</a>
+  <a href="#check">3. 確認したこと・していないこと</a>
+</nav>
+<main>
+
+<!-- ============================================================ -->
+<section id="area">
+  <h2>1. 選んだモダナイズ領域と、変えた所・残した所</h2>
+  <div class="area">
+    <div class="big">
+      <b>グラフィック（見た目）</b>
+      地形・人物・ウィンドウ・戦闘背景・戦闘の敵・タイトル画面の絵を作り直しました。
+      画面の配置・大きさ・文字の位置・操作は ver3.2 と同じです。
+    </div>
+    <div class="big">
+      <b>進め方</b>
+      ゲームの本体（<code>index.html</code>）はほぼそのまま残し、絵を描く関数だけを新しいファイル <code>app/gfx.js</code> で差し替えました。
+      <code>gfx.js</code> が無ければ、ver3.2 の絵のまま動きます。
+    </div>
+  </div>
+  <p>あわせて、現状調査（<code>spec.html</code>）へのコメントで決めた不具合の修正と、コメントの直しも入れました。仕様書は <code>app/SPEC.html</code> にあります。</p>
+
+  <h3>変えた所</h3>
+  <table>
+    <tr><th>変更</th><th>内容</th><th>仕様書の No.</th></tr>
+    <tr><td>グラフィックの作り直し</td><td>地形のマス、人物（4方向・歩き2コマ・体つき5種）、ウィンドウ、場所ごとの戦闘背景、戦闘の敵の光と影、夜空のタイトル背景。お店の看板は 宿屋＝ベッド、武器屋・防具屋＝剣、道具屋＝道具の入った袋</td><td>1・35</td></tr>
+    <tr><td>戦闘中のやくそう</td><td>最大HPで止める（ver3.2 では、戦闘中だけ最大HPを超えて回復していた）</td><td>13</td></tr>
+    <tr><td>ゴールドの上限</td><td>65535 で止める（ver3.2 では、65535 を超えると 0 の近くに戻っていた）</td><td>25</td></tr>
+    <tr><td>仲間の回復のメッセージ</td><td>実際に増えた量を出す（遊んでいて見える違いはない）</td><td>20</td></tr>
+    <tr><td>版の表示</td><td>タイトル画面とせつめいしょの「ver3.2」を「ver4.0」に</td><td>1</td></tr>
+    <tr><td>記録の枠を選ぶ画面</td><td>宿屋の「きろくする」で、枠を選ぶ画面が町の絵に隠れて見えなかったのを直した（ver3.2 からの不具合）</td><td>22</td></tr>
+    <tr><td>コードのコメント</td><td>動きと食い違っていた5か所のコメントを、動きに合わせて直した（動きは変えていない）</td><td>10・12・15・16・21</td></tr>
+  </table>
+
+  <h3>残した所</h3>
+  <div class="cols">
+    <div class="box">
+      <h3>ゲームの中身</h3>
+      <ul>
+        <li>上の表のもの以外の数値・確率・進行・当たり判定（ダメージの式、逃げる確率、宿代、エンカウントなど）</li>
+        <li>マップ（<code>MAPS</code>）、魔物・装備・レベルの表</li>
+        <li>音（BGM・効果音。Web Audio で作るもの）</li>
+        <li>記録の形式。ver3.2 の記録をそのまま読める</li>
+        <li>キー操作、画面の流れ、1ファイルで開ける作り</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>ver3.2 の絵のままのもの</h3>
+      <ul>
+        <li>カジノの床・壁・カーペット、宝箱</li>
+        <li>マップの上の仲間と魔物</li>
+        <li>ミニゲーム、ゆめのめいきゅう、説明書、名前入力の文字表</li>
+        <li>3D の「みらいのまち」（外部の会社が作った部分で、「Do not edit without asking them.」と書かれているため、さわっていない）</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>決まっていないので残したもの</h3>
+      <ul>
+        <li>使われていないと思われるコード（<code>calcDamageOld</code>・<code>TOWER_OLD</code>・<code>EVENT_MODE</code>）。消してよいかがまだ決まっていない（No.33）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="diff">
+  <h2>2. リメイクの前と後の違い（画面で見えない所）</h2>
+
+  <h3>2.1 ファイルの構成</h3>
+  <div class="files">
+    <div class="col">
+      <b>ver3.2（old/）</b>
+      <div class="file"><code>index.html</code> 4,216 行<br><small>ロジック・データ・絵・音・ロゴ・3D の町が全部この1ファイル</small></div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="col">
+      <b>ver4.0（app/）</b>
+      <div class="file"><code>index.html</code> 4,234 行<br><small>ロジック・データ・音など。ver3.2 の絵も予備として残す</small></div>
+      <div class="file"><code>gfx.js</code> 743 行（新しく作った）<br><small>ver4.0 の絵。index.html の描く関数を差し替える。ゲームの変数は読むだけで書き換えない</small></div>
+      <div class="file"><code>SPEC.html</code>（仕様書）・<code>summary.html</code>（この資料）</div>
+    </div>
+  </div>
+  <p><code>index.html</code> の変更は、ver3.2 と比べて 59 行を足して 41 行を消しただけです（<code>git diff --stat</code> の結果）。絵の大部分は <code>gfx.js</code> に新しく書きました。</p>
+
+  <h3>2.2 コードの構成で変えた所</h3>
+  <table>
+    <tr><th>変えた所</th><th>ver3.2</th><th>ver4.0</th><th>ねらい</th></tr>
+    <tr><td>ゴールドを増やす処理</td><td>9か所それぞれに <code>gold = (gold + n) &amp; 0xFFFF</code> と書いてあった</td><td><code>addGold(n)</code> という関数を1つ作り、9か所（戦闘の勝利、宝箱、おつかいのお礼2か所、宝の地図、怪しい壺、売る、ミニゲーム、ゆめのめいきゅう）をそれに置き換えた</td><td>上限を1か所で決められるようにする（No.25）</td></tr>
+    <tr><td>戦闘背景・タイトル背景</td><td><code>draw()</code> の中に直接書いてあった（タイトルは背景なし）</td><td><code>drawBattleBg()</code>・<code>drawTitleBg()</code> の関数に分けた。中身は ver3.2 と同じ</td><td><code>gfx.js</code> から差し替えられるようにする</td></tr>
+    <tr><td>絵の読み込み</td><td>なし</td><td>最後に <code>&lt;script src="gfx.js"&gt;</code> を1行足した</td><td>絵を別のファイルに分ける</td></tr>
+    <tr><td>記録の枠の画面を描く順番</td><td>枠の画面 → 町の絵（枠の画面が隠れる）</td><td>町の絵 → 枠の画面</td><td>No.22 の不具合を直す</td></tr>
+    <tr><td>戦闘中のやくそう・仲間の回復</td><td>メッセージに、最大HPで止める前の回復量を出す書き方</td><td>使う前のHPを覚えておき、使った後との差を出す</td><td>No.13・No.20</td></tr>
+    <tr><td>コメント</td><td>例：「やどだい 10G」「にげる（50%）」「しゅびを むしして 30」など、動きと違うことが書いてあった</td><td>動きのとおりに書き直し、仕様書の No. を付けた</td><td>コードを読む人が迷わないようにする</td></tr>
+  </table>
+
+  <h3>2.3 数値の動きの違い</h3>
+  <div class="cols">
+    <div class="box">
+      <h3>ゴールドの上限（No.25）</h3>
+      <table>
+        <tr><th>操作</th><th>ver3.2</th><th>ver4.0</th></tr>
+        <tr><td>65000G で 1500G を得る</td><td class="num">964</td><td class="num">65535</td></tr>
+        <tr><td>65000G で 6G を得る</td><td class="num">65006</td><td class="num">65006</td></tr>
+        <tr><td>65535G で 6G を得る</td><td class="num">5</td><td class="num">65535</td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h3>戦闘中のやくそう（No.13）</h3>
+      <table>
+        <tr><th>使う前の HP</th><th>ver3.2</th><th>ver4.0</th></tr>
+        <tr><td>57／60</td><td class="num">83</td><td class="num">60（3 かいふく）</td></tr>
+        <tr><td>60／60</td><td class="num">87</td><td class="num">60（0 かいふく）</td></tr>
+        <tr><td>20／60</td><td class="num">41</td><td class="num">44〜47</td></tr>
+      </table>
+      <p style="font-size:13px;color:var(--sub)">回復量は乱数なので、ver3.2 の値はその1回の結果です。</p>
+    </div>
+  </div>
+
+  <h3>2.4 テスト</h3>
+  <div class="note">
+    <b>自動のテスト（決まった手順で何度でも同じ確認ができる仕組み）は、ver3.2 にも ver4.0 にもありません。</b>
+    リメイクでも作っていません。確認はすべて、headless Chrome（画面を出さずに動かす Chrome）でゲームを開き、ゲームの状態をセットしたりキーを送ったりして、その場で行いました。結果は 3章に書きました。
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="check">
+  <h2>3. 確認したことと、まだ確認していないこと</h2>
+
+  <h3>3.1 この資料を作るときに確かめたこと（2026-12-10、Google Chrome 158）</h3>
+  <p><code>old/</code> と <code>app/</code> をリポジトリの外に写し、確認用のスクリプトを足して headless Chrome で開きました。<code>old/</code> と <code>app/</code> の中身は変えていません。</p>
+  <table>
+    <tr><th>確かめたこと</th><th>結果</th><th></th></tr>
+    <tr><td>ver3.2 と ver4.0 を開いて、JavaScript のエラーが出ないか</td><td>どちらもエラーなし</td><td><span class="tag t-ok">OK</span></td></tr>
+    <tr><td><code>gfx.js</code> が読み込まれて、絵を描く関数（<code>box</code>・<code>tile16</code>）が差し替わっているか</td><td>ver4.0 では差し替わっていた。ver3.2 は元の関数のまま</td><td><span class="tag t-ok">OK</span></td></tr>
+    <tr><td><code>addGold()</code> を直接呼んで、65535 で止まるか</td><td>2.3 の表のとおり（65000+1500 → 65535、65000+6 → 65006、65535+6 → 65535）。ver3.2 の書き方では 65000+1500 → 964</td><td><span class="tag t-ok">OK</span></td></tr>
+    <tr><td>ver3.2 で書いた記録を ver4.0 で読めるか</td><td>ver3.2 で、名前「てすと」・経験値 500・12345G・やくそう5個の記録を枠2に書き、同じブラウザのデータを使って ver4.0 で読んだ。読み込みは成功し、4つとも元の値に戻った。枠の情報は「てすと Lv9」</td><td><span class="tag t-ok">OK</span></td></tr>
+  </table>
+  <p style="font-size:13px;color:var(--sub)">記録の確認は、保存の関数（<code>saveGame()</code>）と読み込みの関数（<code>loadSave()</code>）を直接呼んで行いました。宿屋やタイトル画面からの操作ではありません。</p>
+
+  <h3>3.2 作業中に確かめたこと（2026-12-07、仕様書 4.5 の記録）</h3>
+  <p>リメイクの作業中に行った確認です。今回はやり直していません。</p>
+  <ul>
+    <li>絵：14画面（タイトル、フィールド、夜のフィールド、町、しれんの ひろば、なぞのもり、カジノ、洞窟、塔、祠、戦闘3種〈草原・洞窟・塔〉、メッセージ）とせつめいしょを撮って、すべて目で見た。JavaScript のエラーはなし</li>
+    <li>No.13（やくそう）・No.25（ゴールド。戦闘の勝利で確認）・No.20（仲間の回復）：ver3.2 と ver4.0 で同じ操作をして比べた</li>
+    <li>No.22（記録の枠）：宿屋で「きろくする」を選ぶと枠の画面が町の上に出ること、↓ → Z で枠2に書き、タイトルの「つづきから」で枠2を読めることを、キーを送って確かめた</li>
+    <li><code>gfx.js</code> が無いときに ver3.2 の絵で動くこと（No.25 の修正を入れる前に確認）</li>
+  </ul>
+
+  <h3>3.3 まだ確認していないこと</h3>
+  <table>
+    <tr><th>まだしていないこと</th><th>理由・補足</th></tr>
+    <tr><td>最初から最後（とうのぬし・エンディング）まで通して遊ぶ</td><td>確認はどれも、ゲームの状態を直接セットして行った。通して遊ぶ確認はしていない</td></tr>
+    <tr><td>人が Chrome の画面で実際に遊ぶ</td><td>確認はすべて headless Chrome。キーを押したときの手ざわりや、音は確かめていない</td></tr>
+    <tr><td>Chrome 以外のブラウザ（Edge など）</td><td>試していない</td></tr>
+    <tr><td><code>addGold()</code> を通る9か所のうち、戦闘の勝利以外の8か所</td><td>8か所とも同じ関数を通るが、宝箱・売る・ミニゲームなどの操作で1つずつは試していない</td></tr>
+    <tr><td><code>gfx.js</code> が無いときの動き（No.25 より後の修正を入れた版）</td><td>最後に確かめたのは No.25 の修正を入れる前</td></tr>
+    <tr><td>ver3.2 の記録を、タイトル画面の「つづきから」から読む</td><td>3.1 では関数を直接呼んで確かめた。画面からの操作ではまだ試していない。また、実際に遊んで作った記録ではなく、確認用に作った記録で試した</td></tr>
+    <tr><td>ver3.2 の絵のままの画面（ミニゲーム、ゆめのめいきゅう、3D の町など）が、ver4.0 でも前と同じに動くか</td><td>コードは変えていないが、ver4.0 で開いて確かめてはいない</td></tr>
+  </table>
+
+  <h3>3.4 まだ決まっていないこと</h3>
+  <table>
+    <tr><th>No.</th><th>内容</th><th>決めること</th></tr>
+    <tr><td>33</td><td>使われていないと思われるコード（<code>calcDamageOld</code>・<code>TOWER_OLD</code>・<code>EVENT_MODE</code>）</td><td>消してよいか</td></tr>
+  </table>
+</section>
+
+</main>
+<footer>キャンバスクエスト リメイクのまとめ（ver4.0）／ 詳しい動作は app/SPEC.html</footer>
+</body>
+</html>

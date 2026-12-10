@@ -1381,7 +1381,7 @@ document.onkeydown = function (e) {
           }
           else if (who.job == "toy_q") {
             if (quest & 16) msg("また とうに いくの？ きをつけてね。", "talk");
-            else if (quest & 8) { quest = quest | 16; gold = (gold + 100) & 0xFFFF; msg("おもちゃを ひろってきてくれたんだ！\nおれいに これ あげる。", "talk"); msg("100 ゴールドを もらった！", "chest"); }
+            else if (quest & 8) { quest = quest | 16; addGold(100); msg("おもちゃを ひろってきてくれたんだ！\nおれいに これ あげる。", "talk"); msg("100 ゴールドを もらった！", "chest"); }
             else if (!(quest & 4)) { quest = quest | 4; msg("とうの 1かいで おもちゃを おとしちゃった。\nひろってきて くれる？", "talk"); }
             else msg("おもちゃは とうの 1かいの\nたからばこの ちかくだよ。", "talk");
           }
@@ -1422,7 +1422,7 @@ document.onkeydown = function (e) {
             else msg("「おかあさん、どこ……」", "talk");
           }
           else if (who.job == "mother") {
-            if (followNpc >= 0) { quest = quest | 1024; followNpc = -1; gold = (gold + 200) & 0xFFFF; msg("「ああ、むすめ！ ありがとうございます！\nこれは おれいです」", "talk"); msg("200 ゴールドを もらった！", "chest"); }
+            if (followNpc >= 0) { quest = quest | 1024; followNpc = -1; addGold(200); msg("「ああ、むすめ！ ありがとうございます！\nこれは おれいです」", "talk"); msg("200 ゴールドを もらった！", "chest"); }
             else msg("「むすめが かえって こないんです……\nまちの どこかに いると おもうのですが」", "talk");
           }
           else if (who.job == "after") msg((flags & 16) ? "「とうが なくなって、よるも あんしんだ。\nありがとう、ゆうしゃ！」" : "「とうは みはりだいに なった。\nまものが きても すぐ わかる。ありがとう！」", "talk");
@@ -1459,7 +1459,7 @@ document.onkeydown = function (e) {
         if (!ch || (chests >> ch.id) & 1) ch = chestAt(fx2, fy2);
         if ((!ch || (chests >> ch.id) & 1) && tile(fx2, fy2) == "o" && !((chests >> 24) & 1)) { mode = "yesno"; yesWhat = "well"; sel = 0; ask("いどの そこで なにかが ひかっている。\nとびこむか？"); }
         else if ((!ch || (chests >> ch.id) & 1) && tmap && area == "field" && px == tmap.x && py == tmap.y) {   // たからのちず（2021/09）
-          tmap = null; gold = (gold + 1500) & 0xFFFF;
+          tmap = null; addGold(1500);
           msg("じめんを ほると、ふるい つぼが でてきた！", "chest", "shake");
           msg("1500 ゴールドを てにいれた！");
           if (zeitaku < 9) { zeitaku++; msg("ぜいたくやくそうも はいっていた。"); }
@@ -1478,7 +1478,7 @@ document.onkeydown = function (e) {
           if (ch.k == "locked") { msg("ほこらの カギで あけた。"); ch = { k: ch.k2, n: ch.n, id: ch.id }; }
           if (ch.k == "wallet") { scF = scF | 1; msg("だれかの さいふが おちていた。\nひろった。"); }
           if (ch.k == "toy") { quest = quest | 8; msg("ふるい おもちゃが はいっていた。\nカゼーブの こどもの ものかな？"); }
-          if (ch.k == "gold") { gold = (gold + ch.n) & 0xFFFF; msg(ch.n + " ゴールドを てにいれた！"); }
+          if (ch.k == "gold") { addGold(ch.n); msg(ch.n + " ゴールドを てにいれた！"); }
           if (ch.k == "herb") {
             if (herb < 9) { herb++; msg("やくそうを てにいれた！"); }
             else msg("やくそうが はいっていたが、もう もてない。");
@@ -1609,7 +1609,7 @@ document.onkeydown = function (e) {
     if (k == "A") {
       sfx("ok");
       if (sel == 0) {
-        // やどだい 10G
+        // やどだいは Lv×3G（のんき は Lv×1.5 の きりあげ）。No.21（2026/12）：この うごきを せいと した
         var cost = chara == 3 ? Math.ceil(lv * 1.5) : lv * 3;   // のんき は はんがく
         if (gold >= cost) {
           gold = gold - cost;
@@ -1782,7 +1782,7 @@ document.onkeydown = function (e) {
         else if (sel == 0) {
           gold = gold - 500;
           var tr = rnd(3);
-          if (tr == 0) { gold = (gold + 3000) & 0xFFFF; msg("つぼの なかから 3000ゴールドが でてきた！", "chest"); }
+          if (tr == 0) { addGold(3000); msg("つぼの なかから 3000ゴールドが でてきた！", "chest"); }
           else if (tr == 1) { msg("つぼから きんいろゼリーが とびだした！", "", "shake"); startBattle(10); }
           else msg("つぼは からっぽ だった……");
         }
@@ -1902,7 +1902,7 @@ document.onkeydown = function (e) {
     else if (k == "A") {
       sfx("buy");
       var it = sl2[sel];
-      gold = (gold + it[1]) & 0xFFFF;
+      addGold(it[1]);
       if (it[2] == "wpn") { wpnHave = wpnHave & ~(1 << (it[3] - 1)); if (wpn == it[3]) wpn = 0; }
       if (it[2] == "arm") { armHave = armHave & ~(1 << (it[3] - 1)); if (arm == it[3]) arm = 0; }
       if (it[2] == "herb") herb--;
@@ -1949,9 +1949,11 @@ document.onkeydown = function (e) {
       var bk = bits2[isel][2];
       if (bk == "herb") {
         herb--;
+        var h2b = hp;
         var h2 = 20 + rnd(8);
         hp = hp + h2;
-        msg("やくそうを つかった。HPが " + h2 + " かいふくした。", "heal");
+        if (hp > mhp) hp = mhp;   // No.13（2026/12）：せんとうちゅうも さいだいHPで とめる
+        msg("やくそうを つかった。HPが " + (hp - h2b) + " かいふくした。", "heal");
         turnEnd();
       }
       if (bk == "zeitaku") {
@@ -1966,7 +1968,7 @@ document.onkeydown = function (e) {
       if (bk == "kinoko" || bk == "seisui") msg("ここでは つかえない。");
       if (bk == "dokukeshi") { dokukeshi--; poison = 0; msg("どくけしそうを つかった。どくが きえた。", "heal"); turnEnd(); }
       if (bk == "mochi") { mochi--; var mb2 = mp; mp = mp + 20; if (mp > mmp) mp = mmp; msg("まほうのおもちを たべた。MPが " + (mp - mb2) + " かいふくした。", "heal"); turnEnd(); }   // 2021/07
-      if (bk == "bakudan") {   // 2021/07。しゅびを むしして 30
+      if (bk == "bakudan") {   // 2021/07。しゅびを むしして 25〜35（へいきん 30）。No.15（2026/12）：この うごきを せいと した
         bakudan--; var bd = 25 + rnd(11); enHp = enHp - bd;
         msg("ばくだんいしを なげた！", "", "flash"); msg(en[0] + "に " + bd + " のダメージ！", "hit", "shake");
         if (enHp <= 0) win(); else turnEnd();
@@ -2016,7 +2018,7 @@ document.onkeydown = function (e) {
       sfx("ok");
       if (sel == 0) {
         // たたかう
-        // ダメージ = こうげき - まもり (2019/04)
+        // ダメージ = こうげき − てきの しゅび÷2 の 50〜100%。かいしんは しゅびを むし。No.10（2026/12）：この うごきを せいと した
         msg(pname + "の こうげき！");
         var base = atkTotal() - (en[3] >> 1);
         var d;
@@ -2046,7 +2048,7 @@ document.onkeydown = function (e) {
         else { bItem = 1; isel = 0; }
       }
       if (sel == 3) {
-        // にげる（50%）
+        // にげる：すばやさで かくりつが かわる。にげそこねると てきが 2かい こうげきする。No.12（2026/12）：この うごきを せいと した
         if (en[0] == "とうのぬし" || en[0] == "いにしえのりゅう") {
           msg("にげられない！");
           turnEnd();
@@ -2091,6 +2093,11 @@ var PRIZES = [["キノコのつばさ", 30], ["ぜいたくやくそう", 60], [
 function addCoins(n) {
   coins = coins + n;
   if (coins > 16383) coins = 16383;
+}
+// No.25（2026/12）：ゴールドは 65535 で とめる（まえは & 0xFFFF で 0 の ちかくに もどっていた）
+function addGold(n) {
+  gold = gold + n;
+  if (gold > 65535) gold = 65535;
 }
 
 function startGame(j) {
@@ -2356,10 +2363,10 @@ function petTurn() {
   if (use) msg(pn + "の " + use + "！", "", kind == "pierce" ? "flash" : "");
   else msg("なかまの " + pn + "の こうげき！");
   if (kind == "heal") {
-    var h4 = (mhp >> 2) + rnd(mhp >> 2) + 1;
+    var h4b = hp, h4 = (mhp >> 2) + rnd(mhp >> 2) + 1;
     hp = hp + h4;
     if (hp > mhp) hp = mhp;
-    msg(pname + "の HPが " + h4 + " かいふくした。");
+    msg(pname + "の HPが " + (hp - h4b) + " かいふくした。");   // 仕様書の 追加A（2026/12）：じっさいに ふえた りょうを だす（No.13 と おなじ）
     return;
   }
   if (kind == "sleep") { enSleep = 1; msg(en[0] + "は うごけなくなった！"); return; }
@@ -2484,10 +2491,10 @@ function win() {
   if (EVENT_MODE == 1) gg = gg * 2;
   if (acc == 5) gg = Math.floor(gg * 3 / 2);   // きんのシール（2021/07）
   if (en[0] == "よるのおう") { flags = flags | 128; msg("よるのおうを たおした！\nよるの フィールドが すこし しずかに なった。", "chest"); }   // 2021/09
-  gold = (gold + gg) & 0xFFFF;
+  addGold(gg);
   msg(en[5] + " ポイントの けいけんちを えた。");
   msg(gg + " ゴールドを てにいれた。");
-  // レベルが あがったら HPも ぜんかいふく
+  // レベルが あがっても HP・MP は かいふくしない（せつめいしょ と おなじ）。No.16（2026/12）：この うごきを せいと した
   while (lv < 15 && exp >= LV[lv + 1][4]) {
     var om = mhp, oa = atk, od = def, og = agi, omp = mmp;
     lv++;
@@ -2662,7 +2669,7 @@ function mgEnd() {
   mode = "map"; held = {};
   if (from == "arcade") {
     var g2 = Math.floor(mgScore / 2); if (g2 > 500) g2 = 500;
-    gold = (gold + g2) & 0xFFFF;
+    addGold(g2);
     msg("スコア " + mgScore + "！ " + g2 + "ゴールドを もらった。", "chest");
     if (mgScore > 0 && (!mgHi[k] || mgScore > mgHi[k])) { mgHi[k] = mgScore; if (zeitaku < 9) { zeitaku++; msg("さいこう きろく！\nぜいたくやくそうを もらった。", "chest"); } else msg("さいこう きろく！", "chest"); }
     return;
@@ -2837,7 +2844,7 @@ function dreamEnd() {
     mgEnd(); return;
   }
   if (dOver == 1) {
-    var dg = dKakera * 100; gold = (gold + dg) & 0xFFFF;
+    var dg = dKakera * 100; addGold(dg);
     if (dg > 0) msg("めが さめた。\nまくらもとに " + dg + "ゴールドが おいてあった……", "chest");
     else msg("めが さめた。ふしぎな ゆめだった。");
   } else msg("……めが さめた。いやな あせを かいている。", "hurt");
@@ -3638,6 +3645,25 @@ function drawTile(t, X, Y, kind) {
   }
 }
 
+// せんとうの はいけい（ver3.2 の かきかた そのまま。2026/12 に draw から わけた）
+function drawBattleBg() {
+  box(150, 40, 320, 230);
+  if (battleBg == "cave" || battleBg == "shrine") { g.fillStyle = "#211"; g.fillRect(158, 48, 304, 214); g.fillStyle = "#432"; for (var cl = 0; cl < 5; cl++) g.fillRect(170 + cl * 60, 60, 20, 8); }
+  else if (battleBg == "tower") { g.fillStyle = "#213"; g.fillRect(158, 48, 304, 214); g.fillStyle = "#324"; for (var bl = 0; bl < 6; bl++) g.fillRect(158, 60 + bl * 36, 304, 3); }
+  else if (battleBg == "town") { g.fillStyle = "#c96"; g.fillRect(158, 48, 304, 214); }
+  else {   // そうげん（2021/06 ver2.9 てんびょう・やま・くも）
+    g.fillStyle = "#6bf"; g.fillRect(158, 48, 304, 110);
+    g.save(); g.beginPath(); g.rect(158, 48, 304, 110); g.clip();   // やまと くもは わくの なかだけ
+    g.fillStyle = "#fff"; for (var cw = 0; cw < 3; cw++) g.fillRect(180 + cw * 100 + ((frame >> 5) % 20), 62 + (cw * 23) % 40, 44, 10);
+    g.fillStyle = "#4b4"; for (var mi = 0; mi < 5; mi++) { var mx = 140 + mi * 70, mh = 24 + (mi * 37) % 30; g.beginPath(); g.moveTo(mx, 158); g.lineTo(mx + 45, 158 - mh); g.lineTo(mx + 90, 158); g.fill(); }
+    g.restore();
+    g.fillStyle = "#3a3"; g.fillRect(158, 158, 304, 104);
+    for (var dy = 158; dy < 262; dy += 2) for (var dx = 158; dx < 462; dx += 2) if (((dx + dy) >> 1) % 2 == 0) { g.fillStyle = colMul("#3a3", ((dx * 7 + dy * 3) >> 1) % 5 == 0 ? 0.88 : 1.1); g.fillRect(dx, dy, 1, 1); }
+  }
+}
+// タイトルの はいけい（ver3.2 は まっくろ。gfx.js で かきかえる）
+function drawTitleBg() {}
+
 function draw() {
   if (msgs.length > 0) { dispHp = msgs[0].hp; dispPh = msgs[0].ph; } else { dispHp = hp; dispPh = petHp; }
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -3648,6 +3674,7 @@ function draw() {
   g.textBaseline = "top";
 
   if (mode == "title") {
+    drawTitleBg();
     // CanvasEdge のロゴ（せいしきロゴは くろなので しろい だいに のせる）
     g.fillStyle = "#fff";
     g.fillRect(76, 56, 360, 76);
@@ -3661,16 +3688,7 @@ function draw() {
     g.fillText((sel == 1 ? "▶ " : "　") + "つづきから", 190, 314);
     g.fillText((sel == 2 ? "▶ " : "　") + "せつめいしょ", 190, 348);
     g.fillStyle = "#888";
-    g.fillText("ver3.2", 226, 420);
-  }
-
-  if (mode == "slotsel") {   // きろくの わく（2021/09）
-    box(96, 150, 320, 160);
-    g.fillStyle = "#fff"; g.fillText(slotFor == "load" ? "どの きろくを よむ？" : "どの わくに かきこむ？", 116, 164);
-    for (var si = 0; si < 3; si++) {
-      var inf = slotInfo(si);
-      g.fillText((sel == si ? "▶ " : "　") + (si + 1) + "　" + (inf ? inf[0] + "　Lv" + inf[1] + "　" + inf[2] + "ふん" : "（なし）"), 116, 196 + si * 32);
-    }
+    g.fillText("ver4.0", 226, 420);   // 仕様書の 追加B（2026/12）：リメイク版の ばんごう
   }
 
   if (mode == "manual") {
@@ -3684,7 +3702,7 @@ function draw() {
     g.fillText(MANUAL[page][0], 48, 44);
     g.font = "16px monospace";
     for (var mi = 0; mi < MANUAL[page][1].length; mi++) g.fillText(MANUAL[page][1][mi], 48, 92 + mi * 28);
-    g.fillText("せつめいしょ ver3.2", 48, 420);
+    g.fillText("せつめいしょ ver4.0", 48, 420);   // 仕様書の 追加B（2026/12）
     g.fillText((page > 0 ? "◀ " : "　") + (page + 1) + " / " + MANUAL.length + (page < MANUAL.length - 1 ? " ▶" : "　"), 370, 420);
     g.font = "18px monospace";
   }
@@ -3942,20 +3960,18 @@ function draw() {
     }
   }
 
-  if (mode == "battle") {
-    box(150, 40, 320, 230);
-    if (battleBg == "cave" || battleBg == "shrine") { g.fillStyle = "#211"; g.fillRect(158, 48, 304, 214); g.fillStyle = "#432"; for (var cl = 0; cl < 5; cl++) g.fillRect(170 + cl * 60, 60, 20, 8); }
-    else if (battleBg == "tower") { g.fillStyle = "#213"; g.fillRect(158, 48, 304, 214); g.fillStyle = "#324"; for (var bl = 0; bl < 6; bl++) g.fillRect(158, 60 + bl * 36, 304, 3); }
-    else if (battleBg == "town") { g.fillStyle = "#c96"; g.fillRect(158, 48, 304, 214); }
-    else {   // そうげん（2021/06 ver2.9 てんびょう・やま・くも）
-      g.fillStyle = "#6bf"; g.fillRect(158, 48, 304, 110);
-      g.save(); g.beginPath(); g.rect(158, 48, 304, 110); g.clip();   // やまと くもは わくの なかだけ
-      g.fillStyle = "#fff"; for (var cw = 0; cw < 3; cw++) g.fillRect(180 + cw * 100 + ((frame >> 5) % 20), 62 + (cw * 23) % 40, 44, 10);
-      g.fillStyle = "#4b4"; for (var mi = 0; mi < 5; mi++) { var mx = 140 + mi * 70, mh = 24 + (mi * 37) % 30; g.beginPath(); g.moveTo(mx, 158); g.lineTo(mx + 45, 158 - mh); g.lineTo(mx + 90, 158); g.fill(); }
-      g.restore();
-      g.fillStyle = "#3a3"; g.fillRect(158, 158, 304, 104);
-      for (var dy = 158; dy < 262; dy += 2) for (var dx = 158; dx < 462; dx += 2) if (((dx + dy) >> 1) % 2 == 0) { g.fillStyle = colMul("#3a3", ((dx * 7 + dy * 3) >> 1) % 5 == 0 ? 0.88 : 1.1); g.fillRect(dx, dy, 1, 1); }
+  // きろくの わく（2021/09）。2026/12：やどやの「きろくする」では まちの えの うえに かく（まえは まちの えの したに かくれていた）
+  if (mode == "slotsel") {
+    box(96, 150, 320, 160);
+    g.fillStyle = "#fff"; g.fillText(slotFor == "load" ? "どの きろくを よむ？" : "どの わくに かきこむ？", 116, 164);
+    for (var si = 0; si < 3; si++) {
+      var inf = slotInfo(si);
+      g.fillText((sel == si ? "▶ " : "　") + (si + 1) + "　" + (inf ? inf[0] + "　Lv" + inf[1] + "　" + inf[2] + "ふん" : "（なし）"), 116, 196 + si * 32);
     }
+  }
+
+  if (mode == "battle") {
+    drawBattleBg();   // 2026/12 リメイク：はいけいは かんすうに わけた（gfx.js で かきかえる）
     if (isNight() && battleBg == "field") { g.fillStyle = "rgba(0,0,50,0.5)"; g.fillRect(158, 48, 304, 214); }   // よるの せんとう（2021/06）
     if (!enemyGone && !(fxBlink > 0 && (frame & 2))) pix(214, 72, SHAPE[en[7]], { X: en[8], o: "#fff" }, 16, 8);   // りんかくは 8px（2021/06）
     statusBox(8, 8);
@@ -4212,5 +4228,7 @@ setInterval(function () {
   draw();
 }, 33);
 </script>
+<!-- 2026/12 リメイク：え（タイル・ひと・まど・はいけい）は gfx.js。なくても ver3.2 の えで うごく -->
+<script src="gfx.js"></script>
 </body>
 </html>

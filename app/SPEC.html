@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>キャンバスクエスト 仕様書（ver4.0）</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #fff; --ink: #222; --sub: #666; --line: #ddd;
+    --accent: #2b5fa8; --ok: #2e7d32; --warn: #b26a00; --ng: #c62828; --gray: #757575;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; line-height: 1.7; }
+  header { background: #1f2a44; color: #fff; padding: 28px 32px 22px; }
+  header h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .04em; }
+  header p { margin: 0; color: #c9d3e8; font-size: 14px; }
+  nav { max-width: 1200px; margin: 16px auto 0; padding: 0 24px; font-size: 14px; }
+  nav a { color: var(--accent); margin-right: 14px; text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  main { max-width: 1200px; margin: 0 auto; padding: 16px 24px 80px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 26px; margin-bottom: 24px; }
+  h2 { margin: 0 0 14px; font-size: 20px; border-left: 6px solid var(--accent); padding-left: 10px; }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 6px 0; padding-left: 24px; }
+  code { background: #eef1f6; border-radius: 4px; padding: 1px 5px; font-family: Consolas, "MS Gothic", monospace; font-size: 13px; }
+  .note { background: #fff8e1; border: 1px solid #f0d78c; border-radius: 6px; padding: 10px 14px; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .feat { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fafafa; }
+  .feat b { display: block; color: var(--accent); margin-bottom: 4px; }
+  .feat span { font-size: 14px; color: #444; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 4px; }
+  .step { background: #e8eef8; border: 1px solid #b7c7e3; border-radius: 8px; padding: 8px 12px; font-size: 14px; text-align: center; min-width: 96px; }
+  .step small { display: block; color: var(--sub); font-size: 12px; }
+  .step.end { background: #fdecea; border-color: #f2b8b5; }
+  .step.hub { background: #e6f4ea; border-color: #a8d5b5; font-weight: bold; }
+  .arrow { color: #8a96ab; font-size: 18px; }
+  .branch { margin: 6px 0 0 0; padding-left: 18px; font-size: 14px; color: #444; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 4px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+  th { background: #eef1f6; white-space: nowrap; }
+  td.no { text-align: center; white-space: nowrap; color: var(--sub); }
+  td.name { white-space: nowrap; font-weight: bold; }
+  td.name .cat { display: block; font-size: 12px; font-weight: normal; color: var(--sub); }
+  .tag { display: inline-block; font-size: 12px; font-weight: bold; padding: 1px 8px; border-radius: 10px; color: #fff; white-space: nowrap; }
+  .chg { background: var(--accent); } .open { background: var(--warn); } .fix { background: #6a4fa0; }
+  tr.row-chg td { background: #eef4fc; }
+  .ol { counter-reset: s; list-style: none; padding: 0; }
+  .ol li { counter-increment: s; padding: 4px 0 4px 34px; position: relative; }
+  .ol li::before { content: counter(s); position: absolute; left: 0; top: 5px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; text-align: center; line-height: 22px; }
+  .result td:nth-child(2) { color: var(--ng); }
+  .result td:nth-child(3) { color: var(--ok); font-weight: bold; }
+  .result td.same { color: inherit; font-weight: normal; }
+  footer { text-align: center; color: var(--sub); font-size: 13px; padding: 0 0 40px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>キャンバスクエスト 仕様書（ver4.0）</h1>
+  <p>対象：app/（ver4.0）／ 前の版：old/index.html（ver3.2）／ 作成：2026-12-07</p>
+</header>
+<nav>
+  <a href="#s1">1. 概要</a><a href="#s2">2. 機能ごとの動作</a><a href="#s3">3. システムの構成</a><a href="#s4">4. ver4.0（リメイク版）の変更点</a>
+</nav>
+<main>
+
+<section>
+  <p class="note">
+    この仕様書は、ゲーム「キャンバスクエスト」ver4.0 の動作をまとめたものです。<br>
+    動作の内容は、ver3.2 の現状調査（<code>spec.html</code>。コードを読んで確認したもの）を引き継ぎました。そのうえで、調査へのコメントで決めたことと、ver4.0 で変えたところを反映しています。<br>
+    ver3.2 からの変更点は、最後の <a href="#s4">4章</a> にまとめました。2章で <span class="tag chg">ver4.0 で変更</span> の付いた行が、変えたところです。
+  </p>
+</section>
+
+<section id="s1">
+  <h2>1. 概要</h2>
+
+  <h3>どんなゲームか</h3>
+  <p>
+    1ファイルの HTML（Canvas 512×480）で動く、見下ろし型のコマンド選択式 RPG です。
+    主人公は「なぞのもり」の焚き火のそばで目を覚まします。北の神殿で3つの試練を受けると、そこでの行動から性格が決まります。
+    その後、はじまりの町「アリアハム」から旅を始め、南東の「ナジマナイのとう」（4階）にいるボス「とうのぬし」を倒すことが目的です。
+    町・フィールド・洞窟・祠・塔を歩き回り、ランダムに出る魔物とターン制で戦います。
+    倒した魔物を仲間にする要素、カジノ、ミニゲーム、夜だけのイベント、クリア後の隠しボスもあります。
+  </p>
+  <p class="note">
+    2019/04 から 2021/09（ver3.2）まで継ぎ足しで作られ、2026/12 に ver4.0 としてグラフィックを作り直しました。
+    画面の文字はほぼ全部ひらがなです。保存先はブラウザの localStorage です。インターネット上のファイルは使いません（ロゴは base64 で埋め込み、音は Web Audio で合成）。
+  </p>
+
+  <h3>画面の流れ</h3>
+  <div class="flow">
+    <div class="step">タイトル<small>はじめから／つづきから／せつめいしょ</small></div>
+    <span class="arrow">→</span>
+    <div class="step">なまえ入力<small>4文字まで</small></div>
+    <span class="arrow">→</span>
+    <div class="step">なぞのもり<small>焚き火から</small></div>
+    <span class="arrow">→</span>
+    <div class="step">しんでん<small>3つの試練 → 性格</small></div>
+    <span class="arrow">→</span>
+    <div class="step hub">アリアハム<small>ここから冒険</small></div>
+  </div>
+  <div class="flow">
+    <div class="step hub">町 ⇄ フィールド<small>洞窟・祠・塔へ</small></div>
+    <span class="arrow">→</span>
+    <div class="step">戦闘<small>たたかう／じゅもん／どうぐ／にげる</small></div>
+    <span class="arrow">→</span>
+    <div class="step">塔4階<small>とうのぬし</small></div>
+    <span class="arrow">→</span>
+    <div class="step">塔を壊す？<small>はい＝脱出ミニゲーム</small></div>
+    <span class="arrow">→</span>
+    <div class="step end">エンディング<small>Z でフィールドへ戻り続行</small></div>
+  </div>
+  <ul class="branch">
+    <li>「つづきから」→ 記録の枠（3つ）を選ぶ → 最後に泊まった町から再開</li>
+    <li>町の中：会話・お店・宿屋（泊まる／記録する）。宿で寝るとまれに「ゆめのめいきゅう」に入る</li>
+    <li>寄り道：カジノの島「オラクルベリーズ」（船）、3D の「みらいのまち」（ゲームセンター）、南の「ポルトバ」と「ふういんのほこら」</li>
+    <li>とうのぬしの誘いに「はい」と答えると、記録を書き込んでタイトルへ戻る（手下ルート）</li>
+    <li>戦闘で負けると、ゴールドが半分になって最後の町へ戻る（ゲームオーバー画面はない）</li>
+  </ul>
+
+  <h3>主な機能</h3>
+  <div class="grid">
+    <div class="feat"><b>移動・コマンド</b><span>矢印で移動、Z でコマンド8種（はなす・じゅもん・しらべる・どうぐ・そうび・つよさ・ずかん・やめる）。Shift でダッシュ。</span></div>
+    <div class="feat"><b>戦闘</b><span>1対1のターン制。会心、弱点（1.5倍）、毒・眠り、逃げる。Lv は最大15。</span></div>
+    <div class="feat"><b>じゅもん</b><span>Lv3〜14 で9種を覚える。回復・攻撃・町へ戻る・魔物よけ。</span></div>
+    <div class="feat"><b>装備・お店</b><span>武器・防具・盾・シールの4枠。売値は半額。鍛冶屋で +1〜+3。夜は闇市が開く。</span></div>
+    <div class="feat"><b>仲間モンスター</b><span>倒した魔物が仲間になることがある。連れ歩きは1匹で、レベルが上がると技を覚える。預かり所あり。</span></div>
+    <div class="feat"><b>昼と夜</b><span>町の外を歩くと時間が進む。夜は人や店、出る魔物が変わる。</span></div>
+    <div class="feat"><b>カジノ／ミニゲーム</b><span>スロット・ポーカー・ブラックジャック・モンスターレース。ゲームセンターにはミニゲーム9種。</span></div>
+    <div class="feat"><b>記録</b><span>宿屋で3枠のどれかに保存。名前・Lv・プレイ時間が見える。</span></div>
+    <div class="feat"><b>寄り道イベント</b><span>おつかい、迷子、井戸、山道の寄付、怪しい壺、宝の地図、隠し谷、いにしえのりゅう、よるのおう。</span></div>
+  </div>
+
+  <h3>画面の見た目</h3>
+  <p>
+    32×32 のマスで描くドット絵です。地形（草・森・山・水辺・町・洞窟・祠・塔）、人物（4方向・歩き2コマ・5種類の体つき）、紺色の角の丸いウィンドウ、場所ごとの戦闘背景、夜空のタイトル画面があります。
+    夜は画面全体が青く暗くなり、毒のときは紫がかります。暗い場所（なぞのもり・井戸の底）は暗く、焚き火のまわりだけ明るくなります。
+    カジノの島はネオンの町として、ほかの町と違う絵で描きます。
+  </p>
+</section>
+
+<section id="s2">
+  <h2>2. 機能ごとの動作</h2>
+  <p>No. は現状調査 <code>spec.html</code> と同じです（No.33〜35 はコードについての項目なので、<a href="#s3">3章</a> にまとめました）。</p>
+  <table>
+    <tr><th>No.</th><th>項目</th><th>動作</th><th>備考</th></tr>
+
+    <tr class="row-chg"><td class="no">1</td><td class="name"><span class="cat">画面</span>タイトル画面</td>
+      <td>「はじめから」「つづきから」「せつめいしょ」の3つから選ぶ。せつめいしょは16ページあり、←→（または Z）でめくる。タイトル画面に「ver4.0」、せつめいしょの各ページに「せつめいしょ ver4.0」と出る。</td>
+      <td><span class="tag chg">ver4.0 で変更</span> 版の表示（<a href="#c-ver">4.2</a>）</td></tr>
+    <tr><td class="no">2</td><td class="name"><span class="cat">画面</span>名前入力</td>
+      <td>4文字まで入力できる。画面のひらがな表から選ぶか、キーボードで直接打つ。何も入れないと「ゆうしゃ」になる。</td><td></td></tr>
+    <tr><td class="no">3</td><td class="name"><span class="cat">はじまり</span>開始時の状態</td>
+      <td>Lv1、HP15、ちから4、まもり2、すばやさ4、60ゴールド、やくそう2個。きのぼうとぬののふくを装備している。最初の場所は「なぞのもり」。</td><td></td></tr>
+    <tr><td class="no">4</td><td class="name"><span class="cat">はじまり</span>3つの試練と性格</td>
+      <td>神殿の奥で試練1（財布）、試練2（檻の魔物と兵士）、試練3（分かれ道）が順に始まる。行動ごとに6つの性格へ点数が入り、いちばん高いものが性格になる（同点のときは番号の小さい性格）。性格ごとに効果が1つある（会心が出やすい、宿代が半額など）。</td><td></td></tr>
+    <tr><td class="no">5</td><td class="name"><span class="cat">はじまり</span>検証用の名前</td>
+      <td>名前を「きゃばす」にすると、試練のあと最強の状態（Lv15、50000G、装備ほぼ全部、仲間 Lv30 など）で始まる。</td><td>開発の確認用</td></tr>
+    <tr><td class="no">6</td><td class="name"><span class="cat">操作</span>キー操作</td>
+      <td>矢印＝移動・選択、Z／Enter／スペース＝決定、X／Esc＝戻る、M＝音のオン・オフ、−／＋＝音量。Shift を押しながら歩くと、移動の間隔が半分（110ms→55ms）になる。宿で暗転している間はキーを受け付けない。</td><td></td></tr>
+    <tr><td class="no">7</td><td class="name"><span class="cat">操作</span>コマンドメニュー</td>
+      <td>歩いているときに Z を押すと8つのコマンドが出る。「はなす」は前にいる人に話しかけ、誰もいなくて仲間がいれば仲間と話す。カウンター越しにも話せる。「しらべる」は足もとと前のマスを調べる。</td><td></td></tr>
+    <tr><td class="no">8</td><td class="name"><span class="cat">世界</span>昼と夜</td>
+      <td>町の外（フィールド・洞窟・祠・塔）を歩いた歩数で時間が進む。町の中では進まない。240歩で1周し、そのうち160歩目以降が夜。夜は歩き回る人が家に帰り、夜だけの人が出てくる。武器・防具・道具の店は閉まる（カジノと闇市は開いている。宿屋は夜も使える）。宿に泊まると朝に戻る。</td><td></td></tr>
+    <tr><td class="no">9</td><td class="name"><span class="cat">世界</span>エンカウント</td>
+      <td>フィールドでは1歩ごとに 1/24 の確率で戦闘になる。マスによって確率が変わる（f のマス 1/14、砂浜 1/32、b のマスは出ない）。洞窟は 1/16、祠は 1/14、塔は 1/18。戦闘のあとは 8〜12歩、魔物が出ない。出る魔物は場所で決まり、夜は少し強くなる。夜は 1/6 で「よるのまじん」が出る。1/24 で経験値の多いボーナスの魔物が出る。</td><td></td></tr>
+    <tr><td class="no">10</td><td class="name"><span class="cat">戦闘</span>「たたかう」のダメージ</td>
+      <td>基本値 ＝ こうげき合計 − 敵のしゅびの半分。ダメージは基本値の 50〜100% の乱数になる。基本値が1未満なら 0か1。会心のときは、敵のしゅびを無視して こうげき合計の 50〜100%。20以上のダメージでは画面が揺れる。</td>
+      <td><span class="tag fix">決定</span> この式を正とする（<a href="#c-decide">4.3</a>）</td></tr>
+    <tr><td class="no">11</td><td class="name"><span class="cat">戦闘</span>会心の一撃</td>
+      <td>ふだんは 1/32。性格が「ゆうかん」なら 1/24、「ごうけつのシール」を付けていれば 1/16（シールが優先）。</td><td></td></tr>
+    <tr><td class="no">12</td><td class="name"><span class="cat">戦闘</span>にげる</td>
+      <td>「乱数 × すばやさ × 2（ずるがしこいなら3）×（はやてのシールなら2）」が「乱数 × 敵のすばやさ」より大きければ逃げられる。とうのぬしといにしえのりゅうからは逃げられない（ほこらのばんにんとよるのおうからは逃げられる）。逃げそこねると、敵の攻撃が2回入る（仲間がいれば仲間も1回行動する）。</td>
+      <td><span class="tag fix">決定</span> この動きを正とする（<a href="#c-decide">4.3</a>）</td></tr>
+    <tr class="row-chg"><td class="no">13</td><td class="name"><span class="cat">戦闘</span>戦闘中の「やくそう」</td>
+      <td>HP を 20〜27 回復する。<b>最大HPを超えたら最大HPで止める</b>。メッセージには実際に増えた量を出す。HP が満タンのときに使っても、やくそうは1個減ってターンが進む（「0 かいふくした」と出る）。フィールドで使ったときや、戦闘中のぜいたくやくそうと同じ動き。</td>
+      <td><span class="tag chg">ver4.0 で変更</span>（<a href="#c-herb">4.2</a>）</td></tr>
+    <tr><td class="no">14</td><td class="name"><span class="cat">戦闘</span>じゅもん</td>
+      <td>Lv3〜14 で9種を覚える。回復系（性格が「やさしい」なら +5）、攻撃系（ほのお・こおり・かみなり）、テレポン（最後の町へ）、バニシュン（80歩、魔物が出ない）。攻撃系はフィールドでは使えず、テレポンとバニシュンは戦闘では使えない。弱点の属性ならダメージが 1.5倍。メタル系のゼリーには、ほのおは効かず、こおり・かみなりは 1 ダメージ。</td><td></td></tr>
+    <tr><td class="no">15</td><td class="name"><span class="cat">戦闘</span>どうぐ（ばくだんいし ほか）</td>
+      <td>ばくだんいしは、敵のしゅびを無視して 25〜35 のダメージ。まほうのおもちは MP+20（最大MPまで）。どくけしそうは毒を治す。キノコのつばさとせいすいは戦闘中は使えない（ターンは消費しない）。</td>
+      <td><span class="tag fix">決定</span> 25〜35 を正とする（<a href="#c-decide">4.3</a>）</td></tr>
+    <tr><td class="no">16</td><td class="name"><span class="cat">戦闘</span>勝利とレベルアップ</td>
+      <td>経験値とゴールドをもらう（きんのシールならゴールド 1.5倍）。レベルごとに必要な経験値（合計）が表で決まっていて（Lv2＝5、Lv3＝15、Lv4＝32 … Lv15＝2150）、今までの合計がそれ以上になると Lv が上がる。1回の勝利で2つ以上上がることもある。Lv が上がると最大HP・MP・能力が表の値になる。今の HP と MP は回復しない（説明書のとおり）。経験値は 65535 で止まる。</td>
+      <td><span class="tag fix">決定</span> 回復しないを正とする（<a href="#c-decide">4.3</a>）</td></tr>
+    <tr><td class="no">17</td><td class="name"><span class="cat">戦闘</span>負けたとき</td>
+      <td>ゴールドが半分になり、HP が全快して、最後に寄った町の入口へ戻る。MP と毒はそのまま残る。ゲームオーバーの画面はない。</td><td></td></tr>
+    <tr><td class="no">18</td><td class="name"><span class="cat">戦闘</span>どくとねむり</td>
+      <td>どくバチ・みどりへびの攻撃で 1/4 の確率で毒になる。毒の間は町の外を4歩歩くごとに HP が1減る（1より下には減らない）。くらやみぎつね・まほうつかい・よるのまじんの攻撃で 1/5 の確率で眠る。眠ると次の行動が1回とぶ。宿、どくけしそう、いやしのいずみで治る。</td><td></td></tr>
+    <tr><td class="no">19</td><td class="name"><span class="cat">仲間</span>魔物が仲間になる</td>
+      <td>ボス以外の魔物は、倒したあと 1/6（性格が「ひとなつっこい」なら 1/4）の確率で仲間になりたがる。同じ種類は1匹まで。連れ歩けるのは1匹で、2匹目からはモンスターじいさんへ送られる（5匹まで。あおゼリーを Lv10 まで育てると8匹）。</td><td></td></tr>
+    <tr class="row-chg"><td class="no">20</td><td class="name"><span class="cat">仲間</span>仲間の行動と成長</td>
+      <td>主人公の行動のあとに仲間が動く。1/3 の確率で技を使う（やくそうをあげたあとの戦闘では 1/2）。回復の技は主人公の HP が半分より少ないときだけ使い、最大HPで止める。メッセージには実際に増えた量を出す。敵は 1/3 の確率で仲間を狙う。仲間も経験値で Lv が上がり、技を覚える（倒れていると経験値はもらえない）。</td>
+      <td><span class="tag chg">ver4.0 で変更</span> メッセージの出し方（<a href="#c-pet">4.2</a>。見える違いはない）</td></tr>
+    <tr><td class="no">21</td><td class="name"><span class="cat">町</span>宿屋</td>
+      <td>宿代は Lv×3 ゴールド（性格が「のんき」なら Lv×1.5 の切り上げ）。泊まると HP・MP・仲間が全快して、毒が治り、朝になる。泊まった町が「最後に寄った町」になる。</td>
+      <td><span class="tag fix">決定</span> Lv×3 を正とする（<a href="#c-decide">4.3</a>）</td></tr>
+    <tr class="row-chg"><td class="no">22</td><td class="name"><span class="cat">町</span>記録（セーブ／ロード）</td>
+      <td>宿屋の「きろくする」で3枠のどれかに保存する（localStorage のキーは cq_save、cq_save2、cq_save3）。レベルは保存せず、読み込むときに経験値から計算し直す。読み込むと HP・MP は全快で、最後に寄った町の入口から始まる。壊れた記録は「こわれています」と出る。宿屋で「きろくする」を選ぶと、町の絵の上に「どの わくに かきこむ？」と枠の画面が出る。タイトルの「つづきから」では「どの きろくを よむ？」と出る。どちらもカーソルは前に使った枠から始まる。ver3.2 の記録もそのまま読める（形式は同じ）。</td><td><span class="tag chg">ver4.0 で変更</span> 枠の画面が見えるように直した（<a href="#c-slot">4.2</a>）</td></tr>
+    <tr><td class="no">23</td><td class="name"><span class="cat">町</span>お店（買う・売る）</td>
+      <td>どうぐは種類ごとに9個まで持てる。武器・防具は、買ったあと「いま そうびして いきますか？」と聞かれる。売値は買値の半分。値段のない物（宝箱でしか手に入らない物）は売れない。装備している物を売ると外れる。夜はルプガニに闇市（防具）と夜のどうぐやが出る。宝の地図は夜のどうぐやでしか買えない。</td><td></td></tr>
+    <tr><td class="no">24</td><td class="name"><span class="cat">町</span>かじや（カゼーブ）</td>
+      <td>100ゴールドで装備を +1 に鍛える（同じ装備は3回まで）。武器が鍛えられるうちは必ず武器が対象で、防具は選べない。</td><td></td></tr>
+    <tr class="row-chg"><td class="no">25</td><td class="name"><span class="cat">数値</span>ゴールドの上限</td>
+      <td>ゴールドは <b>65535 で止まる</b>（経験値と同じ）。戦闘の勝利・宝箱・売る・おつかいのお礼などで増えて上限を超えても、65535 のままになる。「○ ゴールドを てにいれた」の ○ は元の量のまま。コインは 16383 で止まる。</td>
+      <td><span class="tag chg">ver4.0 で変更</span>（<a href="#c-gold">4.2</a>）</td></tr>
+    <tr><td class="no">26</td><td class="name"><span class="cat">寄り道</span>船（ルプガニ ⇄ オラクルベリーズ）</td>
+      <td>行きは初回が無料で、2回目からは 10ゴールド。帰りは無料。ルプガニの船は夜は出ない。料金を払った行きの船では 1/6 で海の魔物が出て、ミニゲームになる。</td><td></td></tr>
+    <tr><td class="no">27</td><td class="name"><span class="cat">寄り道</span>カジノ</td>
+      <td>コインは1枚20ゴールドで、10枚か50枚ずつ買う。賭け金は1・5・10枚。スロット（7が3つで100倍、左が●なら賭け金が戻る）、ポーカー、ブラックジャック、モンスターレース（仲間がいれば5番目に出る）がある。景品はキノコのつばさ・ぜいたくやくそう・きらきらのふく。スロットは、Z を押したときに新しい乱数で止まる絵柄が決まる（目押しはできない）。</td><td></td></tr>
+    <tr><td class="no">28</td><td class="name"><span class="cat">寄り道</span>ゲームセンターとミニゲーム</td>
+      <td>みらいのまちにあり、1回20ゴールド。最初から遊べるのは5種と「ゆめのめいきゅう」。井戸・塔・船のイベントで遊んだミニゲームもあとで並ぶ。スコアの半分（最大500）がゴールドになり、最高記録を更新するとぜいたくやくそうがもらえる。</td><td></td></tr>
+    <tr><td class="no">29</td><td class="name"><span class="cat">寄り道</span>ゆめのめいきゅう</td>
+      <td>宿に泊まると 1/16 で始まる（ポルトバの宿なら必ず）。緑4色の迷路を3階下りる、ターン制のミニゲーム。HP は10。拾った「かけら」1個につき100ゴールドが、目が覚めたあとにもらえる。終わると通常どおり宿の回復が入る。</td><td></td></tr>
+    <tr><td class="no">30</td><td class="name"><span class="cat">寄り道</span>おつかいとサブイベント</td>
+      <td>手紙を届ける、おもちゃを拾う、うみへびを倒して祠のカギをもらう、夜の迷子を母親に届ける、山道に500G寄付する（寝ると道が開く）、怪しい壺（500G。3000G・きんいろゼリー・空のどれか）、井戸に飛び込む、宝の地図。進み具合は quest のビットで管理している。</td><td></td></tr>
+    <tr><td class="no">31</td><td class="name"><span class="cat">進行</span>ボスとエンディング</td>
+      <td>塔4階の B のマスで、とうのぬしに「なかまに ならぬか？」と聞かれる。「はい」なら記録を書き込んでタイトルへ戻り、町の人に話を断られるようになる。「いいえ」なら戦闘になる。倒すと「塔を壊すか」を聞かれ、「はい」なら脱出ミニゲームのあとエンディング、「いいえ」ならそのままエンディング。エンディングの内容は選択で変わる。クリア時間と仲間が表示され、Z を押すとフィールドに戻って続きを遊べる。</td><td></td></tr>
+    <tr><td class="no">32</td><td class="name"><span class="cat">進行</span>クリア後と隠し要素</td>
+      <td>ボスを倒すと、洞窟の「いにしえのりゅう」に近づけるようになる（戦うか、話すとりゅうのうろこがもらえる）。夜のフィールドでは 1/12 で「よるのおう」が出る（倒すまで）。フィールドの (36,18) の山は通り抜けられ、隠し谷に入れる。</td><td></td></tr>
+  </table>
+</section>
+
+<section id="s3">
+  <h2>3. システムの構成</h2>
+
+  <h3>3.1 ファイル</h3>
+  <table>
+    <tr><th>ファイル</th><th>役割</th></tr>
+    <tr><td><code>app/index.html</code></td><td>ゲームの本体。ロジック、データ、ver3.2 の絵（予備）。Chrome で開けば遊べる</td></tr>
+    <tr><td><code>app/gfx.js</code></td><td>ver4.0 の絵。<code>index.html</code> の描く関数だけを差し替える。ゲームの変数は読むだけで書き換えない。無ければ ver3.2 の絵で動く</td></tr>
+    <tr><td><code>app/SPEC.html</code></td><td>この仕様書</td></tr>
+    <tr><td><code>old/index.html</code></td><td>ver3.2 の原本（変更しない）</td></tr>
+    <tr><td><code>spec.html</code></td><td>ver3.2 の現状調査（コメント欄つき）</td></tr>
+  </table>
+
+  <h3>3.2 <code>app/index.html</code> の中身（行番号は <code>app/index.html</code> のもの）</h3>
+  <table>
+    <tr><th>資産</th><th>行</th><th>中身</th></tr>
+    <tr><td>性格 <code>CHARA</code></td><td>125</td><td>6種類と効果</td></tr>
+    <tr><td>ミニゲーム一覧 <code>MG</code></td><td>148</td><td>ゲームセンターの遊び</td></tr>
+    <tr><td>仲間の技 <code>SKILL</code></td><td>189</td><td>種類・強さ</td></tr>
+    <tr><td>レベル表 <code>LV</code></td><td>213</td><td>Lv1〜15 の必要経験値と能力</td></tr>
+    <tr><td>装備・道具 <code>WEAPON</code> <code>GOODS</code> <code>SHIELD</code> <code>ACC</code> <code>ARMOR</code></td><td>233〜248</td><td>名前・強さ・値段</td></tr>
+    <tr><td>魔物 <code>ENEMY</code></td><td>252</td><td>名前・HP・能力・経験値・ゴールド・形の番号・色</td></tr>
+    <tr><td>マップ <code>MAPS</code></td><td>280</td><td>全マップの文字の地図（<code>kind</code> で描き方が決まる）</td></tr>
+    <tr><td>説明書 <code>MANUAL</code></td><td>687</td><td>16ページ</td></tr>
+    <tr><td>人 <code>NPC</code>／宝箱 <code>CHEST</code></td><td>708／811</td><td>位置・会話・お店</td></tr>
+    <tr><td>ゴールドを増やす <code>addGold()</code></td><td>2098</td><td>65535 で止める（No.25）</td></tr>
+    <tr><td>音 <code>TRACK</code>・<code>sfx</code>・<code>playMusic</code></td><td>2972〜3180</td><td>Web Audio で作る BGM と効果音</td></tr>
+    <tr><td>人の色 <code>PAL</code>／魔物の形 <code>SHAPE</code></td><td>3214／3302</td><td>gfx.js でもこの色と形を使う</td></tr>
+    <tr><td>ver3.2 のタイル <code>TCOL</code> <code>TILE8</code> <code>TILE16</code></td><td>3364〜3475</td><td>gfx.js に絵がないタイルはこれで描く</td></tr>
+    <tr><td>戦闘背景 <code>drawBattleBg()</code>／タイトル背景 <code>drawTitleBg()</code></td><td>3649／3665</td><td>ver3.2 の絵。gfx.js が差し替える</td></tr>
+    <tr><td>画面を描く <code>draw()</code></td><td>3667</td><td>モードごとの画面の組み立て</td></tr>
+    <tr><td>ロゴ <code>LOGO</code></td><td>4067</td><td>base64 で埋め込んだ PNG</td></tr>
+    <tr><td>3D の町 <code>Town3DRenderer</code></td><td>4077</td><td>No.34 を参照</td></tr>
+    <tr><td>メインループ</td><td>4215</td><td>33ms ごとに進めて描く</td></tr>
+  </table>
+
+  <h3>3.3 <code>app/gfx.js</code> が差し替える関数</h3>
+  <table>
+    <tr><th>関数</th><th>描くもの</th></tr>
+    <tr><td><code>tile16</code></td><td>地形のマス（32×32）。お店の前の看板は、宿屋＝ベッド、武器屋・防具屋＝剣、道具屋＝道具の入った袋（マップの文字 I・W・G）。地面は4通りの模様をマップの位置で選ぶ（スクロールしても模様は動かない）。絵のないマスは ver3.2 の絵</td></tr>
+    <tr><td><code>drawTile</code></td><td>ver3.2 の処理の前後に足すだけ。水辺の波、壁の下の影、町のランプと焚き火</td></tr>
+    <tr><td><code>person</code>・<code>shadow</code></td><td>人物（4方向・歩き2コマ・体つき5種。色は <code>PAL</code>）と足もとの影</td></tr>
+    <tr><td><code>box</code>・<code>statusBox</code></td><td>ウィンドウ。ステータスは名前を金色、HP が最大の 1/4 以下なら橙、0 なら赤</td></tr>
+    <tr><td><code>drawBattleBg</code>・<code>drawTitleBg</code></td><td>戦闘背景（草原・洞窟・祠・塔・町）とタイトル背景</td></tr>
+    <tr><td><code>pix</code>（大きさ 16 のときだけ）</td><td>戦闘の敵。形と色は <code>SHAPE</code> のまま、光と影をかさねる</td></tr>
+  </table>
+  <p>ver3.2 の絵のままのもの：カジノの床・壁・カーペット、宝箱、マップ上の仲間と魔物、ミニゲーム、ゆめのめいきゅう、3D の町、説明書、名前入力の文字表。</p>
+
+  <h3>3.4 描く順番（1コマ）</h3>
+  <ol class="ol">
+    <li><code>draw()</code> が画面を黒でぬる</li>
+    <li>マップのとき：マス（16×15）→ 宝箱 → 人（影 → 体）→ 仲間 → 主人公 → 夜・毒・暗い場所の色 → ステータス → メニュー</li>
+    <li>戦闘のとき：戦闘背景 → 夜の色（草原だけ）→ 敵 → ステータス → 仲間 → コマンド</li>
+    <li>メッセージ → 画面のフラッシュ・暗転 → 音量の表示</li>
+  </ol>
+
+  <h3>3.5 コードについての項目（現状調査の No.33〜35）</h3>
+  <table>
+    <tr><th>No.</th><th>項目</th><th>内容</th><th>備考</th></tr>
+    <tr><td class="no">33</td><td class="name">使われていないと思われるコード</td><td><code>calcDamageOld</code>（ver0.9 のダメージ計算）と <code>TOWER_OLD</code>（ver1.0 より前の塔）は、定義はあるが呼び出し箇所が見つからない。<code>EVENT_MODE</code> は 0 なので、ゴールド2倍は働いていない。</td><td><span class="tag open">未決</span> 消してよいか決まっていないので残している</td></tr>
+    <tr><td class="no">34</td><td class="name">みらいのまち（3D）</td><td>この町だけはレイキャスティングの 3D 表示で、↑↓＝前後、←→＝向きを変える。描画部分は別のスタイル（class／const）で書かれている。「2020/04 outsourced to Mirai Vision Inc. Do not edit without asking them.」という注意書きがある。</td><td>ver4.0 でも変更していない</td></tr>
+    <tr><td class="no">35</td><td class="name">マップ・絵・音</td><td>マップは <code>MAPS</code>、音は <code>TRACK</code>／<code>sfx</code>。絵は 3.3 のとおり。</td><td>マップと音は ver3.2 のまま</td></tr>
+  </table>
+</section>
+
+<section id="s4">
+  <h2>4. ver4.0（リメイク版）の変更点</h2>
+  <p>ver3.2 から ver4.0 への変更です。ゲームの数値・確率・進行は、下の 4.2 に書いたもの以外は変えていません。記録の形式も変えていないので、ver3.2 の記録をそのまま読めます。</p>
+
+  <h3 id="c-list">4.1 変更の一覧</h3>
+  <table>
+    <tr><th>変更</th><th>内容</th><th>関係する No.</th></tr>
+    <tr><td class="name">グラフィックの作り直し</td><td>地形・人物・ウィンドウ・戦闘背景・敵・タイトルを作り直した。画面の配置・大きさ・文字の位置・操作は ver3.2 と同じ。絵は <code>app/gfx.js</code> に分けた</td><td>1・35</td></tr>
+    <tr><td class="name">戦闘中のやくそう</td><td>最大HPで止める</td><td>13</td></tr>
+    <tr><td class="name">ゴールドの上限</td><td>65535 で止める</td><td>25</td></tr>
+    <tr><td class="name">仲間の回復のメッセージ</td><td>実際に増えた量を出す</td><td>20</td></tr>
+    <tr><td class="name">版の表示</td><td>ver3.2 → ver4.0</td><td>1</td></tr>
+    <tr><td class="name">記録の枠を選ぶ画面</td><td>宿屋の「きろくする」で、枠を選ぶ画面が町の絵に隠れて見えなかったのを直した</td><td>22</td></tr>
+    <tr><td class="name">コードのコメント</td><td>動きと食い違っていたコメントを、動きに合わせて直した（動きは変えていない）</td><td>10・12・15・16・21</td></tr>
+  </table>
+
+  <h3>4.2 動きを変えたところ</h3>
+
+  <h4 id="c-herb">No.13 戦闘中の「やくそう」</h4>
+  <table>
+    <tr><th>決めたこと</th><td>「最大HPで止める仕様としたい。」</td></tr>
+    <tr><th>ver3.2</th><td>戦闘中だけ上限がなく、最大HPを超えて回復していた。</td></tr>
+    <tr><th>ver4.0</th><td>フィールドで使ったときや、戦闘中のぜいたくやくそうと同じく、最大HPで止める。メッセージは実際に増えた量にした。</td></tr>
+  </table>
+  <table class="result">
+    <tr><th>使う前の HP／最大HP</th><th>ver3.2</th><th>ver4.0</th></tr>
+    <tr><td>57／60</td><td>83（最大を超える）</td><td>60（表示「3 かいふく」）</td></tr>
+    <tr><td>60／60</td><td>87（最大を超える）</td><td>60（表示「0 かいふく」）</td></tr>
+    <tr><td>20／60</td><td class="same">41</td><td class="same">44〜47（上限に届かないときは同じ。回復量は乱数）</td></tr>
+  </table>
+
+  <h4 id="c-gold">No.25 ゴールドの上限</h4>
+  <table>
+    <tr><th>決めたこと</th><td>「ゴールドも上限で止まるようにする。」</td></tr>
+    <tr><th>ver3.2</th><td>ゴールドが増える9か所がすべて <code>(gold + n) &amp; 0xFFFF</code> で、65535 を超えると 0 の近くに戻っていた（例：65000G の人が 1500G 拾うと 964G）。</td></tr>
+    <tr><th>ver4.0</th><td>9か所（戦闘の勝利、宝箱、おつかいのお礼2か所、宝の地図、怪しい壺、売る、ミニゲーム、ゆめのめいきゅう）を <code>addGold()</code> にまとめ、65535 で止める。減るところ（買い物・宿代・負けたとき）は変えていない。</td></tr>
+  </table>
+  <table class="result">
+    <tr><th>戦闘に勝つ前のゴールド（もらうのは 6G）</th><th>ver3.2</th><th>ver4.0</th></tr>
+    <tr><td>65535</td><td>5（0 の近くに戻る）</td><td>65535（止まる）</td></tr>
+    <tr><td>65000</td><td class="same">65006</td><td class="same">65006（上限に届かないときは同じ）</td></tr>
+  </table>
+
+  <h4 id="c-pet">No.20 仲間の回復の技のメッセージ</h4>
+  <table>
+    <tr><th>決めたこと</th><td>「メッセージも実際に増えた量を出す」</td></tr>
+    <tr><th>ver3.2</th><td>メッセージに、最大HPで止める前の量を出す書き方だった。</td></tr>
+    <tr><th>ver4.0</th><td>使う前と後の HP の差（実際に増えた量）を出す。No.13 と同じ書き方。</td></tr>
+    <tr><th>注意</th><td>回復の技は HP が最大の半分より少ないときだけ使われ、回復量は多くても最大HPの半分くらいなので、実際には最大HPに届かない。ver3.2 でも表示と実際の量は同じだった（回復量が最大になるように固定して確認：最大HP 60・HP 29 → 59、表示 30。ver3.2 も同じ）。遊んでいて見える違いはない。</td></tr>
+  </table>
+
+  <h4 id="c-ver">No.1 版の表示</h4>
+  <table>
+    <tr><th>決めたこと</th><td>「リメイク版の番号とする（ver4.0とする）」</td></tr>
+    <tr><th>ver4.0</th><td>タイトル画面とせつめいしょの表示を「ver4.0」にした（<code>app/index.html</code> 3691・3705 の2か所）。記録の形式は変えていない。</td></tr>
+  </table>
+
+  <h4 id="c-slot">No.22 宿屋の「きろくする」で枠を選ぶ画面</h4>
+  <table>
+    <tr><th>決めたこと</th><td>「直してほしい」（ver4.0 の確認中に見つけた不具合）</td></tr>
+    <tr><th>ver3.2</th><td>宿屋で「きろくする」を選ぶと、枠を選ぶ画面（「どの わくに かきこむ？」）が町の絵の下に隠れて見えなかった。描く順番が、枠の画面 → 町の絵、になっていたため。見えないまま Z を押すと、前に使った枠（最初は枠1）に書き込まれていた。タイトルの「つづきから」は町の絵を描かないので、ver3.2 でも見えていた。</td></tr>
+    <tr><th>ver4.0</th><td>枠の画面を、町の絵のあとに描くようにした（<code>app/index.html</code> 3963行あたり）。動き（キーの効き方・書き込む先）は変えていない。</td></tr>
+  </table>
+  <p>確かめた結果（headless Chrome でキーを送って確認）：宿屋で「きろくする」を選ぶと、ver3.2 では町の絵だけが出て、ver4.0 では枠の画面が町の上に出た。ver4.0 で ↓ → Z で枠2に書き込み、タイトルの「つづきから」で枠2を読み、名前とゴールドが書き込んだときの値に戻ることも確認した。</p>
+
+  <h3 id="c-decide">4.3 現行を正とした項目</h3>
+  <p>コメントやコードの説明と、実際の動きが食い違っていた項目です。「現行を正とする」と決まりました。動きは変えず、食い違っていたコードのコメントを動きに合わせて直しました。</p>
+  <table>
+    <tr><th>No.</th><th>食い違っていたこと</th><th>正とした動き</th></tr>
+    <tr><td class="no">10</td><td>コメント「ダメージ = こうげき − まもり」</td><td>こうげき − 敵のしゅびの半分、の 50〜100%</td></tr>
+    <tr><td class="no">12</td><td>コメント「にげる（50%）」</td><td>すばやさで確率が変わる。逃げそこねると敵の攻撃が2回入る</td></tr>
+    <tr><td class="no">15</td><td>コメント「しゅびを むしして 30」</td><td>25〜35（平均30）</td></tr>
+    <tr><td class="no">16</td><td>コメント「レベルが あがったら HPも ぜんかいふく」</td><td>HP・MP は回復しない（説明書のとおり）</td></tr>
+    <tr><td class="no">21</td><td>コメント「やどだい 10G」</td><td>Lv×3G（説明書のとおり）</td></tr>
+  </table>
+
+  <h3>4.4 まだ決まっていないこと</h3>
+  <table>
+    <tr><th>No.</th><th>内容</th><th>決めること</th></tr>
+    <tr><td class="no">33</td><td>使われていないと思われるコード（<code>calcDamageOld</code>・<code>TOWER_OLD</code>・<code>EVENT_MODE</code>）</td><td>消してよいか</td></tr>
+  </table>
+
+  <h3>4.5 確かめたこと（2026-12-07、headless Chrome 158）</h3>
+  <ul>
+    <li>絵：ゲームの状態を直接セットして、14画面（タイトル、フィールド、夜のフィールド、町、しれんの ひろば、なぞのもり、カジノ、洞窟、塔、祠、戦闘3種〈草原・洞窟・塔〉、メッセージ）とせつめいしょを撮って、すべて目で見た。JavaScript のエラーはなし。</li>
+    <li>No.13・No.25・No.20：上の表のとおり、ver3.2 と ver4.0 の両方で同じ操作をして比べた。</li>
+    <li>No.25 は戦闘の勝利で確認した。ほかの8か所も同じ <code>addGold()</code> を通るが、1つずつは試していない。</li>
+    <li><code>gfx.js</code> が無いときに ver3.2 の絵で動くことを確認した（No.25 を入れる前）。</li>
+    <li>宿屋の「きろくする」：枠の画面が見えること、書き込みと読み込みの往復を確認した（4.2）。</li>
+    <li>まだしていないこと：最初から通して遊ぶ確認、ver3.2 で作った記録を読む確認。</li>
+  </ul>
+</section>
+
+</main>
+<footer>キャンバスクエスト 仕様書（ver4.0）</footer>
+</body>
+</html>
